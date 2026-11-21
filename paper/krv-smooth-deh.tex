@@ -1,0 +1,1278 @@
+%\documentclass[11pt,a4paper]{amsart}
+\documentclass[12pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage[margin=25mm]{geometry}
+% \usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{mathrsfs}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{longtable,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{tcolorbox}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!50!black,
+  pdftitle={Computing the Euclidean Hausdorff Distance via the Log-Sum-Exp Smoothing Approximation}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\D}{\mathrm d}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\BV}{\mathrm{BV}}
+\newcommand{\DM}{\mathrm{DM}}
+\newcommand{\Per}{\operatorname{Per}}
+\newcommand{\Div}{\operatorname{Div}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\argminn}{\operatorname*{argmin}}
+\newcommand{\spt}{\operatorname{spt}}
+\newcommand{\weakstar}{\stackrel{*}{\rightharpoonup}}
+\newcommand{\dist}{\operatorname{dist}}
+
+
+% \title[Euclidean Hausdorff Distance]
+% {Computing the Euclidean Hausdorff Distance via Log-Sum-Exp Smoothing Approximation}
+% % \author{}
+% % \address{}
+% % \email{}
+% \date{}
+% \keywords{Hausdorff distance, log-sum-exp smoothing,
+% Riemannian optimization, Riemannian Trust Region}
+% \subjclass[2020]{90C26, %Nonconvex programming, global optimization 
+% 65K05 %Numerical mathematical programming methods
+% }
+\begin{document}
+
+\title{Computing the Euclidean Hausdorff Distance via Log-Sum-Exp Smoothing Approximation}
+\author{Blake Cecil, Yunjia Kuo, and Kevin R. Vixie}
+
+\begin{abstract}
+  We study a two-parameter smooth approximation of the Euclidean
+  Hausdorff distance between finite point sets and establish
+  consistency of the smooth approximation's global minimizers. An
+  explicit example shows that smoothing can introduce spurious local
+  minima not shared by the Euclidean-Hausdorff distance, but we also
+  establish that the diameter of the basins of attraction for these
+  spurious local minima shrinks to zero as the approximation parameter
+  is increased, implying that we can escape these spurious minima
+  numerically. These results motivate a Riemannian Trust Region
+  algorithm with random perturbations. In exact-isometry experiments,
+  the algorithm recovers both rotation and translation within a
+  tolerance of $10^{-6}$ in $96.2\%$ and $83.8\%$ of trials in
+  dimensions 2 and 3. Sampling experiments on a planar region provide
+  empirical evidence of sampling stability and support the method's
+  potential for geometric registration without prescribed point
+  correspondences.
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+% \section{Introduction}
+
+% Comparing finite point sets independently of their position and orientation is a natural problem in image analysis and geometric computation. For nonempty finite sets $A,B\subset\R^n$, the Euclidean Hausdorff distance is defined by
+% \[ d_{EH}(A,B) =\inf_{(Q,t)\in O(n)\times\R^n}d_H(QA+t,B).\]
+% \begin{figure}[htbp]
+% \centering
+% \begin{tikzpicture}[
+%   scale=1.05,
+%   pointA/.style={
+%     circle,fill=blue,inner sep=2pt
+%   },
+%   pointB/.style={
+%     rectangle,draw=green!75!black,
+%     fill=green!40,inner sep=2pt
+%   },
+%   connection/.style={densely dashed,gray!85},
+%   >=Stealth
+% ]
+
+% % (a) 
+% \begin{scope}
+%   \node at (0,2.55) {(a) original sets};
+%  %set B.
+%   \foreach \x/\y in
+% {-1.5/-.75,-1.5/.75,1.5/-.75,1.5/.75}
+%     \node[pointB] at (\x,\y) {};
+
+%   %set A.
+%   \begin{scope}[shift={(-.65,1)},rotate=30]
+%     \foreach \x/\y in {-1/-.5,-1/.5,1/-.5,1/.5}
+%       \node[pointA] at (\x,\y) {};
+%   \end{scope}
+
+%   \node[blue] at (-1.2,1.75) {$A$};
+%   \node[green!75!black,right] at (1.65,-.75) {$B$};
+% \end{scope}
+
+% % transformation.
+% \draw[->,thick] (2.1,.4) -- (4.1,.4)
+%   node[midway,above=5pt] {$(Q,t)$}
+%   node[midway,below=5pt,font=\small] {minimize $d_H$};
+
+% % (b) optimization 
+% \begin{scope}[shift={(6.2,0)}]
+%   \node at (0,2.55) {(b) optimization};
+
+%   % Nearest-neighbor distances.
+%   \foreach \x/\y in {-1/-.5,-1/.5,1/-.5,1/.5}
+%     \draw[connection]
+%       (\x,\y) -- ({1.5*\x},{1.5*\y});
+% %highlight
+%   \draw[thick] (1,.5) -- (1.5,.75)
+%     node[midway,above=4pt] {$d$};
+
+%   \foreach \x/\y in
+%     {-1.5/-.75,-1.5/.75,1.5/-.75,1.5/.75}
+%     \node[pointB] at (\x,\y) {};
+
+%   \foreach \x/\y in {-1/-.5,-1/.5,1/-.5,1/.5}
+%     \node[pointA] at (\x,\y) {};
+
+%   \node[blue] at (0,0) {$QA+t$};
+%   \node[green!75!black,right] at (1.65,-.75) {$B$};
+
+%   \node at (0,-1.45)
+%     {$d=d_H(QA+t,B)=d_{EH}(A,B)$};
+% \end{scope}
+
+% \end{tikzpicture}
+% \caption{a geometric example of Euclidean Hausdorff distance.}
+% \label{fig1}
+% \end{figure}
+
+% \section{Outline for Tutorial Introduction}$ $
+
+% \begin{itemize}
+% \item The guiding idea for this tutorial introduction: A map to the
+%   paper for those that want to know and understand in detail what the
+%   paper says but might not want to (or don't have the time to) follow
+%   all the computations and (at times, slightly intricate) arguments.
+% \item Visual introduction to set comparisons: full dimensiona 2D and
+%   then samples from those sets
+% \item What is the Euclidean Hausdorff (EH) Distance? The min
+%   neighborhood version and the equivalent max/max/min definition.
+% \item Why the EH $\{\max,\max,\min\}$ structure leads to nonsmoothness
+%   (worse than, say, the absolute value function nonsmoothness) when
+%   minimizing over transformations.
+% \item The LSE smoothing of $\max$ and $\min$ 
+% \item Key idea: as $\alpha,\beta\rightarrow\infty$ the smooth
+%   approximation converges to EH distance ... the central inequality
+%   ... everything depends on this inequality.
+% \item The global minimzers for log-sum-exp approximations converge to
+%   the global minimizers for the Euclidean Hausdorff distance.
+% \item Remark: There is an example demonstrating the possibility of having
+%   spurious local minima introduced by smoothing.
+% \item While smoothing can introduce spurious local minima, they are
+%   easy to escape: the technical theorem depends on the EH-LSE
+%   approximation inequality and a compactness-based argument.
+% \item Remark on first (and principal) version of the escape theorem
+% \item Remark on second (alternative, more complex) version of the
+%   escape theorem
+% \item Things work well in 2 and 3 dimensions, whereas 4 (not so
+%   surprisingly) does not cooperate
+% \item For full dimensional sets, sampling and matching behaves well
+% \item More work exists in understanding (in detail) the relation
+%   between set regularity and matching.
+% \item Note on previous work
+% \end{itemize}
+
+\section{Introduction}$ $
+
+The guiding motivation for this somewhat unusual expository
+introduction is to provide a map to the paper for those that want to
+know and understand in some detail what the paper says, but might not
+want (or don't have the time ) to parse all the (at times, slightly
+intricate) arguments in Section~\ref{sec-proofs}.
+
+\subsection{Set Comparisons and the Hausdorff Distance}
+\label{sec:set-compare}
+
+The central question in many spatial data problems often reduces to
+comparison of shapes of one sort or another. The case of subsets of
+$\R^2$ and $\R^3$ is especially prevalent due to the importance of
+signal processing and image analysis.
+
+One very common metric on spaces of subsets is the Hausdorff
+distance. Figure~\ref{hausdorff-neighborhood} illustrates this
+distance on two fairly simple sets in $\R^2$. If we define
+$N(A,\epsilon)$ to be all the points whose distance from $A$ is less
+than or equal to $\epsilon$ (the closed neighborhood of $A$ with
+radius $\epsilon$), then for closed sets $A$ and $B$, $H(A,B)$ is the
+smallest $\epsilon$ such that both $A\subset N(B,\epsilon)$ and
+$B\subset N(A,\epsilon)$.
+
+\begin{figure}[htp!]
+\centering
+\includegraphics[width=0.85\textwidth]{hausdorff-1.pdf} 
+\caption{\label{hausdorff-neighborhood} The Hausdorff distance is the
+  smallest size of neighborhood that works for both A and B. That is,
+  $H(A,B) = \inf\left\{\epsilon \;| \;\;B \subset \{x | \dist(A,x)
+    \leq \epsilon\}\text{ and } A\subset \{x | \dist(B,x) \leq
+    \epsilon\right\}$}
+\end{figure}
+
+The second equivalent way of defining the Hausdorff distance between
+two sets involves consecutive max's and min's and is illustrated in
+Figure~\ref{hausdorff-discrete} in the case our sets are discrete and
+finite. (We focus on the discrete set case in this paper.)
+
+\begin{figure}[htp!]
+\centering
+\includegraphics[width=0.65\textwidth]{discrete-H.pdf} 
+\caption{\label{hausdorff-discrete} The Hausdorff distance for discrete
+  sets using max's and min's over the finite sets.}
+\end{figure}
+
+The Euclidean Hausdorff (EH) Distance -- the focus of our study in
+this paper -- is what we get when we minimize the Hausdorff distance over
+all isometries. That is, given two sets $A$ and $B$, we minimize
+$H(QA+t,B)$ over all orthogonal matricies $Q$ and all translations
+$t$. This is illustrated in Figure~\ref{euclidean-hausdorff}.
+
+\begin{figure}[htp!]
+\centering
+\includegraphics[width=0.65\textwidth]{euclidean-hausdorff-1.pdf} 
+\caption{\label{euclidean-hausdorff} The Euclidean Hausdorff distance
+  finds is the smallest Hausdorff distance between the two sets over
+  all possible rotations (and reflections) and translations. In the
+  sets shown here, reflections are not needed to minimize the Hausdorff
+  distance.}
+\end{figure}
+
+Figure~\ref{discrete-EH} illustrates the case (and gives the objective function for)
+discrete sets. The objective function
+\[ H_{A,B}(Q,t) \equiv \max \left( \max_j ( \min_i ||Qa_i + t -
+    b_j||), \max_i ( \min_j ||Qa_i + t - b_j||)\right) \]
+tends to generate both sharp peaks and troughs (think of $-|x|$ and $|x|$
+at the point $x=0$).
+\begin{figure}[htp!]
+\centering
+\includegraphics[width=0.75\textwidth]{discrete-EH.pdf} 
+\caption{\label{discrete-EH} The Euclidean Hausdorff in the case that
+  the two sets are discrete. Note that each of the things we are
+  max'ing and min'ing are continuous functions of $Q$ and $t$ (in fact
+  they are differentiable almost everywhere as well).}
+\end{figure}
+This nonsmoothness motivates the next section!
+
+
+\subsection{Smoothing the Nonsmooth EH Objective}
+\label{sec:EH-is-non-smooth}
+
+Because, for sets $A$ and $B$ in $\R^n$,
+\[ EH(A,B) = \inf_{(Q,t)\in O(n)\times\R^n} H_{A,B}(Q,t)\] and, as we
+saw in the last section, this objective function can have complicated
+nonsmoothiness due to the $\max \max \min$ structure (see Figure~\ref{max-min} for a simple example), making
+numerical minimization more difficult, we are motivated to use smooth
+approximations to $\max$ and $\min$.
+
+
+\begin{figure}[htp!]
+\centering
+\includegraphics[width=0.65\textwidth]{max-min.pdf} 
+\caption{\label{max-min} A simple illustration that max and min functions generate
+  non-smoothness.}
+\end{figure}
+
+The smooth approximation we study here is the log-sum-exp approximation
+to $\max$ and $\min$, given by the following expression,
+\[LSE_\alpha(x,y) \equiv \frac{1}{\alpha} \ln (e^{\alpha x} + e^{\alpha y}). \]
+To see how this works, suppose that $x > y$. Then, calculating,
+\[\frac{1}{\alpha} \ln (e^{\alpha x} + e^{\alpha y}) = \frac{1}{\alpha} \ln (e^{\alpha x} (1 + \frac{e^{\alpha y}}{e^{\alpha x}})) = x +\frac{1}{\alpha}\ln(1 + e^{-\alpha (x-y)})\]
+so that if $\alpha (x-y)$ is big,  $LSE_\alpha(x,y)$ is very close to $\max(x,y)$.
+We conclude that
+\[LSE_\alpha(x,y)\underset{\alpha\rightarrow\infty}{\rightarrow}\max(x,y).\]
+
+\begin{tcolorbox}
+  Note that the LSE approximation works just as well on more than two arguments and is defined
+  \[LSE_\alpha(\{x_i\}_i^N) = \frac{1}{\alpha} \ln (\sum_{i=1}^N e^{\alpha x_i}).\]
+  Likewise, the approximate $\min(\{x_i\}_i^N)$ is just $-LSE_\alpha(\{-x_i\}_i^N)$.
+\end{tcolorbox}
+
+\begin{remark}
+  Note that while $LSE_\alpha$ solves the the nonsmoothness of $\max$
+  and $\min$, to get smoothness in the objective function, we have to
+  also use the smoothing (at the origin) of $||x||$ provided by
+  $||x||^2$. This does not change the Q and t at which the objective
+  function is minimized.
+\end{remark}
+
+\subsection{Key Inequality and Results}
+\label{sec:key-inequality}
+
+I now drop the $A$ and $B$ in $H_{A,B}(Q,t)$ and use $H(Q,t)$ instead. Using the LSE approximations for the $\max$ and $\min$, and defining 
+\[ E(\alpha,\beta) \equiv \max\left\{\frac{\log \max\{M,N\}}{\beta},\frac{\log(M+N)}{\alpha}\right\} \]
+we get the key inequality
+\[H(Q,t) - E(\alpha,\beta) \leq f_{\alpha,\beta}(Q,t) \leq H(Q,t) + E(\alpha,\beta).\]
+The details of the proof are in Section~\ref{sec-proofs}.
+\begin{tcolorbox}
+  Note that this inequality tells us that
+  \begin{enumerate}
+  \item $f_{\alpha,\beta}(Q,t)$ approximates $H(Q,t)$ uniformly, and that
+  \item the error incurred by using the smooth approximation converges to zero as we send $\alpha$ and $\beta$ to $\infty$.
+  \end{enumerate}
+\end{tcolorbox}
+Our main results -- (1) that the global minimizers for
+$f_{\alpha,\beta}(Q,t)$ converge to the global minimizers for $H(Q,t)$
+and (2) that we can escape the spurious local minima introduced by
+$f_{\alpha,\beta}(Q,t)$-- come from using this inequality.
+
+\subsubsection{Key Result: Consistency of Global Minimizers}
+\label{sec:consistent-result}
+
+Due fairly directly to the uniform approximation of $H$ by
+$f_{\alpha,\beta}$, we get that global minimizers $x_{\alpha,\beta}$
+of $f_{\alpha,\beta}$ accumulate on global minimizers of $H$.
+
+\subsubsection{Key Result: Escape from Spurious Minima}
+\label{sec:minima-escape-result}
+
+\textbf{The motivating Example}~\ref{example-fail} in
+Section~\ref{sec-proofs} shows that the smoothed objective
+$f_{\alpha,\beta}(Q,t)$ can have local minima that are not local
+minima for $H(Q,t)$, and(!) that these local minima can converge to
+non-critical points of $H(Q,t)$ as $\alpha,\beta \rightarrow \infty$.
+At first this seems rather disappointing, but the next result says we
+can escape these spurious minima. Lets look at this in a bit more
+detail. First some notation -- we now use $x$ and $y$ for points in
+$O(n)\times\R^n$ that is $x = (Q_x,t_x)$ and $y = (Q_y,t_y)$. We also
+define $B(x,r)$ be the ball of radius $r$ centered at $x$.
+
+\textbf{Then, briefly}, the result says that if we are at a spurious local
+minimum of $f_{\alpha,\beta}$ in our otherwise smooth descent to a
+local minimum of $H$, increasing $\alpha$ and $\beta$ to decrease
+$E(\alpha,\beta)$ will shrink the basin of attraction of this local
+minimum of the $f_{\alpha,\beta}$'s to create a small perturbation
+that will decrease $f_{\alpha,\beta}$ by at least
+$E(\alpha,\beta)$. Most succinctly, we can escape these local minima
+by increasing $\alpha$ and $\beta$ and randomly pertubing the point we
+are at.
+
+\textbf{More precisely}, the result says that for any $\epsilon > 0$ and any $r > 0$, we
+can choose $E(\alpha,\beta)$ big enough that for any spurious minima
+$x$, at least $\epsilon$ away from the set of local minima of $H$, there
+is a $y \in B(x,r)$, such that
+$f_{\alpha,\beta}(y) < f_{\alpha,\beta}(x) - E(\alpha,\beta)$.
+
+We provide two proofs of this escape lemma, the first is the shortest
+and clearest. It leverages the key inequality with a compactness
+argument to get the desired result. The second proof uses the somewhat
+obscure \L ojasiewicz factorization lemma to get a global lower bound
+of how fast the descent of $H$ is off of ($\epsilon$ away from) the
+set of local minima. While there is still an unknown smallness of $E$
+needed to get us the relation we want in Step three of this version of
+the proof, the gain from this proof route is that we do not have to
+pick a new upper bound for $E$ every new $r$.
+
+
+\subsection{Computationally, It Works!}
+\label{sec:computational-success}
+
+The good news is that smoothing makes the numerics well behaved and
+things work well in 2 and 3 dimensions, whereas 4 (not so
+surprisingly) does not cooperate, possibly due to the fact that we
+lose homogenity with respect to sectional curvature. And, for full
+dimensional sets, sampling and matching behaves well, allowing us to
+use our discrete methods for continuous subset matching. The explanation
+of the details are given in Section~\ref{sec-computation}. 
+
+\subsection{Questions We Have not Answered}
+\label{sec:questions}
+
+More work exists to understand (in detail) the relation between the
+geomtric regularity of our sets and performance of the matching based
+on the discrete representations we get by random sampling those sets.
+
+
+\section{Preliminaries}
+\label{sec-prelim}
+\subsection{The Euclidean Hausdorff Distance}
+We consider the Euclidean Hausdorff distance on
+sets $$A=\{a_1,\ldots,a_M\},\ \ B=\{b_1,\ldots,b_N\},$$ which are
+finite subsets of $\R^n$. Every Euclidean isometry, as a rigid motion,
+has the form $a\mapsto Qa+t$, where $Q\in O(n)$ is the possible
+rotation or reflection and $t\in\mathbb R^n$ is the
+transformation. Thus we can identify the space of Euclidean isometries
+as a manifold $$\mathcal M:=O(n)\times\mathbb R^n.$$
+
+The Hausdorff distance between the transformed set $QA+t$ and $B$ is
+\[ d_H(QA+t,B) = \max\left\{ \max_{1\le i\le M}\min_{1\le j\le N}\|Qa_i+t-b_j\|, \max_{1\le j\le N}\min_{1\le i\le M}\|Qa_i+t-b_j\| \right\}.\]
+Then the Euclidean Hausdorff distance is then defined by
+\begin{align*}
+		d_{EH}(A,B) &=\inf_{(Q,t)\in\mathcal M}d_H(QA+t,B).\\
+		&= \inf_{(Q,t) \in M} \max \left\{ \max_{1\le i \le M} \min_{1\le j \le N} ||Qa_i + t - b_i||, \max_{1\le j \le N} \min_{1\le i \le M} ||Qa_i + t - b_i ||\right \}
+	\end{align*}
+
+Throughout the paper, the sets $A$ and $B$ are fixed. Since we are interested in optimization over $\mathcal{M}$. For $(Q,t)\in\mathcal M$, write
+\[D_{ij}(Q,t)=\|Qa_i+t-b_j\|^2.\]
+To emphasis the variables $(Q,t)$, we then denote
+\[H(Q,t) = \max\left\{
+\max_{1\le i\le M}\min_{1\le j\le N}D_{ij}(Q,t), \max_{1\le j\le N}\min_{1\le i\le M}D_{ij}(Q,t) \right\}.\]
+Thus, minimizing $H(Q,t)=d_H(QA+t,B)^2$ over $\mathcal M$ is an optimization problem with a continuous but generally nonsmooth objective.
+
+\vspace{2mm}
+
+	% Consider the Euclidean Hausdorff distance on sets of points $A,B$ in $\mathbb{R}^n$ of size $M$,$N$ respectively. We can identify the Euclidean isometry group with the manifold $\mathcal{M} = O(n) \times \mathbb{R}^n$, the distance can then be written as
+    
+	% \begin{align*}
+	% 	d_{EH}(A,B) &= 
+	% 	\inf_{(Q,t) \in M} \max \{ \max_{a_i \in A} d(Qa_i + t,B), \max_{b_i \in B} d(QA + t, b_i) \}\\
+	% 	&= \inf_{(Q,t) \in M} \max \{ \max_{a_i \in A} \min_{b_i \in B} ||Qa_i + t - b_i||, \max_{b_i \in B} \min_{a_i \in A} ||Qa_i + t - b_i ||\}
+	% \end{align*}
+	
+	% Since we are interested in optimization over $\mathcal{M}$ it is natural to instead consider $A,B$ fixed and a function of the manifold data $Q,t$
+	
+	% \begin{align*}
+	% 	f: \mathcal{M} &\rightarrow \mathbb{R}\\
+	% 	f_{(A,B)}(Q,t)  &= \max \{ \max_{a_i \in A} \min_{b_i \in B} ||Qa_i + t - b||^2, \max_{b_i \in B} \min_{a_i \in A} ||Qa_i + t - b_i ||^2\}\\
+	% \end{align*}
+
+\subsection{Log-Sum-Exp Approximation}
+For $\gamma>0$ and $z=(z_1,\ldots,z_d)\in\R^d$, define
+\[\operatorname{LSE}_{\gamma}(z)=\frac{1}{\gamma}\log\left(\sum_{k=1}^d e^{\gamma z_k}\right).\]
+The inequality $e^{\gamma\max_k z_k}
+\le
+\sum_{k=1}^d e^{\gamma z_k}\le d\, e^{\gamma\max_k z_k}$
+gives
+\begin{equation}\label{eq:lse-max-bound}
+\max_k z_k \le \mathrm{LSE}_{\gamma}(z) \le \max_k z_k+\frac{\log d}{\gamma}.
+\end{equation}
+Applying this estimate to $-z$ yields the approximation for $\min$:
+\begin{equation}\label{eq:lse-min-bound}
+\min_k z_k - \frac{\log d}{\gamma} \le -\mathrm{LSE}_{\gamma}(-z) \le \min_k z_k.
+\end{equation}
+In particular, these approximations converge pointwise to the $\max$ and $\min$ as $\gamma\to\infty$.
+
+\vspace{2mm}
+
+Let $\alpha,\beta>0$. We use $\beta$ for the inner min and
+$\alpha$ for the outer max. Denoting
+\[u_i(Q,t)=\sum_{j=1}^N e^{-\beta D_{ij}(Q,t)},\ \ v_j(Q,t)=\sum_{i=1}^M e^{-\beta D_{ij}(Q,t)}\]
+Then
+\[\min_j D_{ij} \sim -\frac{1}{\beta}\log u_i,\ \ \min_{i} D_{ij} \sim -\frac{1}{\beta}\log v_j.\]
+Applying the outer LSE, we define the smooth relaxation by 
+\begin{equation}\label{eq:smooth-hausdorff}
+f_{\alpha,\beta}(Q,t) = \frac1\alpha \log\left( \sum_{i=1}^M u_i(Q,t)^{-\alpha/\beta} + \sum_{j=1}^N v_j(Q,t)^{-\alpha/\beta} \right).
+\end{equation}
+Since $u_i$ and $v_j$ are smooth and positive, $f_{\alpha,\beta}$ is smooth on $\mathcal{M}$. When the parameters are fixed, we simply write $f=f_{\alpha,\beta}$.
+
+\vspace{2mm}
+
+\subsection{The Geometry of $\mathcal{M}$}
+To understand the geometric structure of the tangent space $T_{(Q,t)} \mathcal{M}$ and the geodesics in $\mathcal{M}$, we give a brief description here. For more details, please see Chapters 3 and 7 in Boumal's book \cite{Boumal2023} or a dedicated discussion in \cite{DP2016}.
+
+\vspace{1mm}
+
+We equip $O(n)$ with the Riemannian metric induced by the Frobenius inner product \[\langle P,Q\rangle_F := \mathrm{tr}(P^\top Q).\] The tangent space at $Q\in O(n)$ is
+\[T_Q O(n)=\{Q\Omega:\Omega^\top = -\Omega \}.\]
+We then equip $\mathcal{M}$ with the corresponding product Riemannian metric, thus the tangent space at $(Q,t) \in \mathcal{M}$ is
+\begin{equation}\label{eq:tan-space}
+T_{(Q,t)}\mathcal{M} = \{(Q\Omega,v):\Omega^\top=-\Omega,\ v\in\mathbb R^n\}.
+\end{equation}
+
+To move along a tangent direction while preserving orthogonality, we employ the matrix exponential. Because for skew-symmetric matrix $\Omega$, it is valid that $(e^{\Omega})^\top e^{\Omega}
+= e^{-\Omega}e^{\Omega} = I_n,$
+i.e. $Qe^{\Omega}\in O(n)$.
+
+Moreover, the curve $s\mapsto Qe^{s\Omega}$ is the geodesic starting from $Q$ with the initial velocity $Q\Omega$. 
+% \[\frac{\D}{\D s} \Bigg|_{s=0} Qe^{s\Omega} = Q\Omega.\]
+Hence the exponential map on $\mathcal{M}$ is
+\[ \mathrm{exp}_{(Q,t)}(Q\Omega,v) =
+(Qe^\Omega,t+v). \]
+These facts motivate our perturbation arguments in Section 3.
+
+% \begin{align*}\mathrm{proj}_XU &= X \, \mathrm{skew} \left( X^TU\right)\\
+% \mathrm{grad}f(X) &= X\,\mathrm{skew}(X^T \mathrm{grad}\bar f(X)) 
+%     \end{align*}
+
+
+
+	
+	% From here on we will omit the sets $A,B$ from the subscript of $f$ whenever it is superfluous. Seen this way $f$ is clearly continuous but non smooth, however there are convenient smooth approximations to the max and min. Here we use LogSumExp (LSE)
+	% \begin{align*}
+	% 	\max( x_1, ..., x_n) \approx LSE(x_1, ..., x_n) = \frac{1}{\alpha} \log(\sum_{i=1}^n e^{\alpha x_i})
+	% \end{align*}
+	% Where $\alpha > 0$ and as $\alpha \to \infty$ we converge to the max function. Similarly we have 
+	% \begin{align*}
+	% 	\min( x_1, ..., x_n) \approx -LSE(-x_1, ..., -x_n) = -\frac{1}{\beta} \log(\sum_{i=1}^n e^{-\beta x_i})
+	% \end{align*}
+	
+	% Let $\alpha,\beta > 0$ and introduce the following notation
+	% \begin{align*}
+	% 	D_{ij}(Q,t) &= ||Qa_i + t - b_j||^2\\
+	% 	u_i(Q,t) &= \log (\sum_{j=1}^N e^{-\beta D_{ij}(Q,t)} )\\
+	% 	v_j(Q,t) &= \log ( \sum_{i=1}^M e^{-\beta D_{ij}(Q,t)} ) \\
+	% \end{align*}
+	
+	% \begin{align*}
+	% 	f: O(n) \times \mathbb{R}^n &\rightarrow \mathbb{R}\\
+	% 	f(Q,t)  &= \frac{1}{\alpha} \log \left( \sum_{i=1}^M e^{-\frac{\alpha}{\beta} u_i(Q,t)} + \sum_{j=1}^N e^{-\frac{\alpha}{\beta} v_j(Q,t)} \right)  \\
+	% \end{align*}
+	
+	% then we would like to show that 
+	% \begin{enumerate}
+	% 	\item $\exists c > -\infty$ s.t. $f(Q,t) \geq c$\\
+	% 	\item For some appropriate $x_0 = (Q_0, t_0) \in \mathcal{M}$ the sublevel set $\{x \in \mathcal{M} | f(x) \leq f(x_0)\}$ is compact.
+	% \end{enumerate}
+
+
+\subsection{Synopsis of the next section} 
+
+In the next section we study a two-parameter log-sum-exp approximation
+of $d_H(QA+t,B)^2$, establishing global consistency and examining the
+stability of local minima. Building on these results, we develop a
+Riemannian Trust Region (RTR) algorithm with random perturbations that
+turns the nonsmooth registration problem into a sequence of smooth
+optimization and neighborhood exploration steps. The method operates
+directly on point coordinates and requires no prescribed point
+correspondences, making it applicable to finite representations of
+geometric shapes. Numerical experiments demonstrate accurate recovery
+of rotations and translations in two and three dimensions. Additional
+experiments on a sampled planar region assess sensitivity to repeated
+sampling and sample size, showing small mean discrepancies and low
+Hausdorff residuals. These results demonstrate the practical value of
+the approach for low-dimensional point-set registration and support
+its use in comparing sampled shapes independently of their position
+and orientation.
+
+% \vspace{3mm}
+
+% The paper is organized as follows. Section 2 introduces the notation and the log-sum-exp approximation. Section 3 establishes the convergence and perturbation results with simple analytical examples. Section 4 presents the Riemannian Trust Region algorithm with random perturbations and reports numerical experiments on isometry recovery and the effects of sampling.
+
+
+
+
+
+
+\section{Convergence and Stability}
+\label{sec-proofs}
+
+We first establish the existence of global minimizers of the smooth relaxations and their consistency as the smoothing parameters tend to infinity. We then turn to critical points and prove a perturbation result for those separated from the local minimizers of $H(Q,t):=d_H(QA+t, B)^2$.
+
+\vspace{2mm}
+
+For fixed $\alpha,\beta>0$, we write $f=f_{\alpha,\beta}$. The following two lemmas establish boundedness from below and compactness of sublevel sets, which will lead to the convergence of the global minimizer.
+
+\begin{lemma}\label{lowerbound} 
+$f(Q, t)$ is bounded from below.
+\end{lemma}
+
+\begin{proof}
+Consider $f$ as a function of $D_{kl}$. For every $k=1,\ldots,M,$ and $l=1, \ldots, N$,
+\begin{align*}
+ \frac{\D f}{\D D_{kl}} &= \frac{1}{\sum_i u_i^{-\alpha/\beta} + \sum_j v_j ^{-\alpha/\beta}}\left( u_k^{-{\alpha}/{\beta}-1} \, e^{-\beta D_{kl}} +  v_l^{-{\alpha}/{\beta}-1} \, e^{-\beta D_{kl}} \right)>0,
+\end{align*}
+
+i.e. $f$ is increasing in each entry $D_{kl}$, thus
+\[f(D_{11},D_{12},\ldots, D_{MN})\ge f(0,0,\ldots, 0)=\frac{1}{\alpha}\log \left(MN^{-\alpha/\beta} + NM^{-\alpha/\beta}\right). \]
+
+\end{proof}
+
+\vspace{3mm}
+
+
+\begin{lemma}\label{compact-sublevel} The sublevelset $\{x\in M: f(x)\le f(x_0)\}$ is compact for all the initial value $x_0$.
+\end{lemma}
+
+\begin{proof}
+We just need to show that $f$ is coercive. Since $Q\in O(n)$ is bounded, $\|x\|\to \infty$ implies $|t| \to \infty$. Consequently, we will show $f(Q,t)\to \infty$ as $|t|\to \infty$.
+
+\vspace{2mm}
+
+\noindent\textbf{Step 1:} By the proof of \Cref{lowerbound} above, denote $c_{kl}=\frac{\D f}{\D D_{kl}}$, and note that
+\begin{align*}\sum_{k,l}c_{kl} &= \sum_{k,l} \frac{1}{\sum_i u_i^{-\alpha/\beta} + \sum_j v_j ^{-\alpha/\beta}}\left( u_k^{-{\alpha}/{\beta}-1} \, e^{-\beta D_{kl}} +  v_l^{-{\alpha}/{\beta}-1} \, e^{-\beta D_{kl}} \right)\\[1.5mm]
+&= \frac{1}{\sum_i u_i^{-\alpha/\beta} + \sum_j v_j ^{-\alpha/\beta}}\left(\sum_k u_k^{-{\alpha}/{\beta}-1} \sum_l e^{-\beta D_{kl}} +  \sum_l v_l^{-{\alpha}/{\beta}-1} \sum_k e^{-\beta D_{kl}} \right)\\[1.5mm]
+&= \frac{1}{\sum_i u_i^{-\alpha/\beta} + \sum_j v_j ^{-\alpha/\beta}}\left(\sum_k u_k^{-{\alpha}/{\beta}-1} \,u_k +  \sum_l v_l^{-{\alpha}/\beta-1}\, v_l \right)\\[1.5mm]
+&= 1.
+\end{align*}
+Thus, we obtain 
+\begin{equation}\label{eq:dfdt}
+    \frac{\partial f}{\partial t}  = \sum_{k,l} \frac{\D f}{\D D_{kl}} \,\frac{\partial D_{kl}}{\partial t}= \sum_{k,l} c_{kl}\,2(Qa_k+t-b_l) =2t + 2\sum_{k,l} c_{kl}(Qa_k-b_l),
+\end{equation}
+Therefore, with $C:=\displaystyle  2\big( \max_k \|a_k\| + \max_l \|b_l\| \big)$, we have 
+\begin{equation}\label{eq}\left\|\frac{\partial f}{\partial t}-2t\right\|\le C,\ \ \forall\, t\in \R^n.\end{equation}
+
+\medskip
+\noindent \textbf{Step 2: } For every $t$, consider the straight path $0\to r\mathbf{t}=t$, where $\mathbf{t}$ has unit length and the same direction as $t$. Then for any fixed $Q$,
+\begin{align*}
+    f(Q,t) - f(Q,0) &= f(Q, r\mathbf{t}) - f(Q,0)\\[1.5mm]
+    &=\int_0^r \left\langle\frac{\partial f}{\partial t} (Q,s\mathbf{t}),\,\mathbf{t}\right\rangle\, ds\\[1.5mm]
+    &\ge \int_0^r \langle2s\mathbf{t},\mathbf{t}\rangle -C\,ds\\[1.5mm]
+    &=r^2 -Cr,
+\end{align*}
+the third inequality here is because, by \eqref{eq}, for any unit vector, in particular $\mathbf{t}$, 
+\[-C\le \left\langle \frac{\partial f}{\partial t} - 2s\mathbf{t},\mathbf{t}\right\rangle\le C\ \ \Longrightarrow\ \ -C+\langle2s\mathbf{t},\mathbf{t}\rangle\le \left\langle \frac{\partial f}{\partial t},\mathbf{t}\right\rangle\le C+\langle2s\mathbf{t},\mathbf{t}\rangle .\]
+By \Cref{lowerbound}, it follows that
+\[f(Q,t)\ge \frac{1}{\alpha} \log \left(MN^{-\alpha/\beta} + NM^{-\alpha/\beta}\right) +\|t\|^2-2R\|t\|,\]
+which shows that $f(Q,t)\to+\infty$ as $\|t\|\to\infty$, uniformly in $Q\in O(n)$. The coercivity is proved.
+
+\end{proof}
+
+
+We now show the global behavior as $\alpha,\beta\to\infty$. The key observation is that the approximation error can be bounded uniformly over $\mathcal M$. 
+\begin{theorem}\label{thm}
+% Let $A=\{a_1,\cdots,a_M\},\ B=\{b_1,\cdots, b_N\}$, $\mathcal{M}=O(n)\times\R^n$. 
+For any sequence $\alpha_k,\,\beta_k \to\infty$, consider the sequence $\{x_k\}$ s.t. 
+\begin{equation} \label{eq:assume} f_{\alpha_k, \beta_k}(x_k) - \inf_{\mathcal{M}}f_{\alpha_k,\beta_k}\xrightarrow{k\to\infty} 0. \end{equation}
+Then $\{x_k\}$ is relatively compact, and every subsequential limit $\bar{x}$ satisfies
+    \[ \bar{x}\in \argminn d_H(QA+t, B)^2.\]
+\end{theorem}
+\begin{corollary}
+ In particular, we can apply \Cref{thm} as follows
+ \begin{itemize}
+  \item[(i)] If $x_k\in \arg\min_{\mathcal{M}} f_{\alpha_k,\beta_k}(x), $ then every subsequential limit of $\{x_k\}$ is a global minimizer of $d_H(QA+t,B)$.
+    \item[(ii)] If $d_H(QA+t,B)$ has unique minimizer $x^*$, then every sequence satisfying the assumptions of \Cref{thm} converges to $x^*$.
+
+\end{itemize}
+    
+\end{corollary}
+
+
+\begin{proof}[Proof of \Cref{thm}]
+\noindent\textbf{Step 1: (uniform bounds).} Let $x:=(Q,t)\in \mathcal{M}$ and  \[\epsilon_k:=\max\left\{\frac{\log \max\{M,N\}}{\beta_k},\frac{\log (M+N)}{\alpha_k}\right\},\] which goes to 0 as $k\to\infty$.  \eqref{eq:lse-min-bound} implies
+\[\min_j D_{ij}-\frac{\log N}{\beta_k} \le -\frac{1}{\beta_k}\log u_i \le \min_j D_{ij}\]
+and similarly,
+\[\min_i D_{ij}-\frac{\log M}{\beta_k} \le -\frac{1}{\beta_k}\log v_j \le \min_i D_{ij}.\]
+Taking the max over these $M+N$ components shows 
+\[H-\frac{\log\max\{M,N\}}{\beta_k} \le \max\left\{ \max_i\left(-\frac{1}{\beta_k}\log u_i\right), \max_j\left(-\frac{1}{\beta_k}\log v_j\right) \right\} \le H.\]
+Applying \eqref{eq:lse-max-bound} to the outer maximum proves
+\begin{equation}\label{eq:bounds}
+H(x)-\frac{\log \max\{M,N\}}{\beta_k} \le f_{\alpha,\beta}(x) \le H(x)+ \frac{\log (M+N)}{\alpha_k},
+\end{equation}
+i.e.\[|f_k(x)-H(x)|\le \epsilon_k,\ \ \forall\, x\in \mathcal{M}.\]
+
+
+
+
+
+
+
+
+
+\vspace{2mm}
+
+\noindent\textbf{Step 2: (passing the limit).} 
+By \Cref{lowerbound} and \Cref{compact-sublevel}, each $f_k$ has global minimum. 
+
+For any fixed $\alpha, \beta$, by \textit{Step 1}, $H$ is also bounded from. And for any $c\in\R$,
+\[\{x:H(x)\le c\} \subset \left\{x:f_{\alpha,\beta}(x)\le c+\frac{\log(M+N)}{\alpha}\right\},\]
+thus each sublevel set of $H$ is also compact. Thus, $H$ has a global minimum.
+
+\vspace{2mm}
+
+We claim that for the sequence $\{x_k\}$ satisfied with \eqref{eq:assume}, it has at least one limit point. Indeed, let 
+\[\delta_k := f_{\alpha_k, \beta_k}(x_k) - \inf_\mathcal{M}f_{\alpha_k,\beta_k} = f_{\alpha_k, \beta_k}(x_k) - \min_\mathcal{M}f_{\alpha_k,\beta_k},\]
+then $\delta_k \ge 0$ and $\delta_k\to 0$ as $k\to \infty$.
+
+\vspace{1mm}
+
+(i) $\forall\, x^*\in \argminn H$, by Step 1,
+\begin{align*}
+    H(x_k) &\le f_k(x_k) + \epsilon_k \\[1mm]
+    &= \min f_k + \delta_k + \epsilon_k\\[1mm]
+    &\le f_k(x^*) + \delta_k + \epsilon_k\\[1mm]
+    &\le \big(H(x^*) + \epsilon_k\big) + \delta_k + \epsilon_k \\[1mm]
+    &=\min H + \delta_k + 2\epsilon_k,
+\end{align*}
+thus \[\limsup_{k\to\infty} H(x_k)\le \min H.\]
+However, we know that 
+\[H(x_k)\ge \min H,\ \ \forall\, k\in \N_+,\]
+so it forces \[\lim_{k\to\infty} H(x_k) = \min H.\]
+(ii) By (i), $\exists\,N\in\N_+$ s.t. for $k\ge N$, it is valid that 
+\[H(x_k)\le \min H + 1,\]
+i.e. \[\{x_k\}_{k\ge N} \subset \{x: H(x)\le \min H +1\},\]
+RHS is compact. So the whole sequence $\{x_k\}$ has convergent subsequence.
+
+\vspace{2mm}
+
+Now for every convergent subsequence $\{x_{k_j}\}\subset \{x_k\}$, denote 
+\[x_{k_j} \xrightarrow{j\to\infty}\bar{x},\]
+then $H(\bar{x}) = \lim_{j\to \infty} H(x_{k_j}) = \min H,$ i.e. $\bar x$ is a minimizer.
+    
+\end{proof}
+
+
+A local optimization method generally provides only an approximate critical point. However, as \Cref{example-fail} shows, local minimizers of the smooth relaxations need not approach
+local minimizers of $d_H(QA+t, B)^2$. Denoting the error bound by
+\begin{equation}\label{errorbound}
+    E:=\dfrac{\log \max\{M,N\}}{\beta} + \dfrac{\log(M+N)}{\alpha}.
+\end{equation}
+For convenience, we also introduce the following metric $d_1$ on $\mathcal{M}$ defined by 
+\[d_1\big((Q,t), (P,s)\big) = \|Q-P\|_F + \|t-s\|.\]
+
+We therefore examine whether the critical points separated from the true mimimizers admit nearby decreasing perturbations as follows.
+
+\textcolor{blue}{Here is the old version of the perturbation prop.}
+\begin{proposition}[old version]\label{nearby-min}
+    Let $\mathcal{Z}$  be the set of local minimizers of $d_H(QA+t,B)^2$.  For arbitrary fixed $\epsilon>0$ and $r>0$, there exists $E_0 > 0 $ s.t. whenever $E<E_0$,  for every critical point $x$ of $f_{\alpha,\beta}$ that satisfies $\mathrm{dist}(x,\mathcal{Z})>\epsilon$,we can find a point $y\in\mathcal{M}$ with
+    \[d(x,y)\le r,\ \ f_{\alpha,\beta}(y) \le f_{\alpha,\beta}(x) -E.\]
+\end{proposition}
+
+\begin{proof}
+\textit{Step 1: (compactness).}
+We write $f:=f_{\alpha,\beta}$ unambiguously here. Since $x=(Q,t)$ is a critical point of $f$, we have $\frac{\partial f}{\partial t}=0$. \eqref{eq:dfdt} gives
+\[t = \sum_{k,l} c_{kl} (b_l - Q a_k).\]
+Recall that $0\le c_{kl}\le 1$ and $\sum_{k,l} c_{kl} = 1$. Consequently,
+\[\|t\|\le \max_i\|a_i\|+\max_j\|b_j\|.\]
+Since $O(n)$ is compact, all critical points of $f$ lie in a common compact subset $K\subset\mathcal M$.
+
+Let 
+\[K_\epsilon :=\{x\in K:\mathrm{dist}(x,\mathcal Z)\ge\epsilon\},\]
+which is also compact. WLOG, we assume that $K_\epsilon \ne \emptyset$. 
+
+We still use the notation $H\big((Q,t)\big):=d_H(QA+t,B)^2$. For each $x\in K_\epsilon$, choose a neighborhood $U_x\subset B(x,r/2)$ for some $r$. Note that $x\notin\mathcal Z$, therefore $U_x$ contains a point $y_x$ satisfying $H(y_x)<H(x)$. Denote
+\[\delta_x:=\frac{H(x)-H(y_x)}{3}>0,\]
+by the continuity at $x$, there is a smaller open neighborhood $V_x\subset U_x$ of $x$ s.t. $|H(z)-H(x)|<\delta_x$ for all $z\in V_x$. Thus
+\[ H(z)-H(y_x)\ge 2\delta_x,
+    \ \ \forall\,z\in V_x.\]
+
+\medskip
+\noindent\textit{Step 2: (a uniform selection).} The family $\{V_x\}_{x\in K_\epsilon}$ is an open cover of $K_\epsilon$. By compactness, it has a finite subcover:
+\[K_\epsilon \subset \bigcup_{i=1}^{m} V_{x_i}.\]
+Writing $\delta_i := \delta_{x_i}$, choose
+\[\delta:=\min_{1\le i\le m}\delta_i>0\  \text{ and }\   E_0:=\delta,\]
+by \Cref{eq:bounds},
+\[ f(p)-f(q)\le H(p)-H(q)+E,\ \ \forall\,p,q\in\mathcal M.\]
+Suppose now that $E<E_0$, for every $z\in K_\epsilon$, there exists at least one $i\in\{1,\ldots,m\}$ s.t.
+\[f(y_{x_i})-f(z) \le H(y_{x_i})-H(z)+E \le -2\delta_i+E \le -2\delta+E \le -E.\]
+Moreover, both $z$ and $y_{x_i}$ belong to
+$U_{x_i}\subset B(x_i,r/2)$, thus
+\[d(z,y_{x_i}) \le r, \]
+i.e. $y_{x_i}$ is an admissible perturbation of $z$.
+\end{proof}
+
+\vspace{2cm}
+
+\textcolor{blue}{Below is the added version with explicit $r$}
+
+\begin{proposition}[new version]\label{nearby-min}
+    Let $\mathcal{Z}$  be the set of local minimizers of $d_H(QA+t,B)^2$.  For arbitrary fixed $\epsilon>0$, there exists $E_0 = E_0(A,B,\epsilon) >0 $ s.t. whenever $E<E_0$,  for every critical point $x$ of $f_{\alpha,\beta}$ that satisfies $\mathrm{dist}(x,\mathcal{Z})>\epsilon$, we can find a point $y\in\mathcal{M}$ with
+    \[d_1(x,y)\le \frac{1}{\log(1/E)},\ \ f_{\alpha,\beta}(y) \le f_{\alpha,\beta}(x) -E.\]
+\end{proposition}
+
+\vspace{2.5mm}
+
+To set the stage for the proof, we list several technical tools from subanalyticity.
+
+\begin{definition}[subanalyticity \cite{BolteDL2006}]\label{def:subanalytic}
+\noindent (1) A subset $A$ of $\R^n$ is called \textit{semianalytic} if each point of $\R^n$ admits a neighborhood $V$ for which $A\cap V$ assumes the following
+form: \[ \bigcup_{i=1}^p \bigcap_{j=1}^q \{x\in V: f_{ij}(x) =0,\ g_{ij}(x)>0,\]
+where the functions $f_{ij},\, g_{ij}: V \to \R$ are real-analytic for all $1 \le  i \le p,\ 1 \le j \le q$.
+
+\noindent (2)  Given $n \in \N_+$, a function $f:\R^n \to \R\cup \{\pm \infty\}$ is called \textit{subanalytic} if its graph is a subanalytic subset of $\R^n \times \R$.
+\end{definition}
+\begin{lemma}\cite[Corollary 1.3.8]{Tamm1981}\label{lemma:subana-func}
+ For any finite set $\{f_j\}_{j=1}^p$ of subanalytic functions, $\max_{j} f_j$ and $\min_j f_j$ are also subanalytic. 
+\end{lemma}
+
+\begin{lemma}[\L ojasiewicz factorization lemma \cite{BolteDL2006}]\label{L ojasiewicz}
+  Let $K$ be a compact set and $f,g: K \to \R$ two continuous subanalytic functions. If $f^{-1}(0) \subset g^{-1}(0)$, then there exist $c>0$ and a positive integer $p$ such that $|g(x)|^p\le c|f(x)|$ for all $x \in  K$.
+\end{lemma}
+
+\vspace{2.5mm}
+
+Now we are at the position to prove our perturbation result.
+\begin{proof}[Proof of \Cref{nearby-min}]
+\textbf{Step 1: (compactness).}
+We write $f:=f_{\alpha,\beta}$ and $H(Q,t) := d_H(QA+t, B)^2$ unambiguously throughout the proof. Since $x=(Q,t)$ is a critical point of $f$, we have $\frac{\partial f}{\partial t}=0$. \eqref{eq:dfdt} gives
+\[t = \sum_{k,l} c_{kl} (b_l - Q a_k).\]
+Recall that $0\le c_{kl}\le 1$ and $\sum_{k,l} c_{kl} = 1$. Consequently,
+\[\|t\|\le \max_i\|a_i\|+\max_j\|b_j\|.\]
+Since $O(n)$ is compact, all critical points of $f$ lie in a common compact subset $K\subset\mathcal M$.
+
+Let 
+\[K_\epsilon :=\{x\in K:\mathrm{dist}(x,\mathcal Z)\ge\epsilon\},\]
+which is also compact. WLOG, we assume that $K_\epsilon \ne \emptyset$. 
+
+By the compactness and the equivalence of the norms, $K_\epsilon$ has a finite open cover with respect to $d_1$:
+\[K_\epsilon \subset \bigcup_{i=1}^m B\left(x_i, \frac{\epsilon}{2}\right),\ \ x_i\in K_\epsilon.\]
+
+Let \[\mathcal{C} = \bigcup_{i=1}^m \overline{B}\left(x_i, \frac{\epsilon}{2}\right),\]
+then $\mathcal{C}$ is also compact and contains $K_\epsilon$. Moreover, if $x \in \mathcal{C}$, then
+\[\mathrm{dist}(x, \mathcal{Z}) \ge \epsilon - \frac{\epsilon}{2} = \frac{\epsilon}{2},\]
+which implies $\mathcal{C} \cap \mathcal{Z} = \emptyset.$
+
+\medskip
+\noindent \textbf{Step 2: (subanalyticity).} 
+We first claim that $\mathcal{C}$ is subanalytic as in \Cref{def:subanalytic}.
+
+Indeed, each metric ball $B(x_i, \frac{\epsilon}{2})$ is defined by finitely
+many real analytic inequalities.
+Precisely, $\|Q-Q_i\|_F + \|t-t_i\| \le \frac{\epsilon}{2}$ can be equivalently rewritten as
+\begin{align*}
+\frac{\epsilon^2}{4}\|Q-Q_i\|_F^2 - \|t-t_i\|^2 &\ge 0,\\[1mm]
+\left(\frac{\epsilon^2}{4}- \|Q-Q_i\|_F^2 -\|t-t_i\|^2\right)^2 &\ge 4\|Q-Q_i\|_F^2 \, \|t-t_i\|^2,
+\end{align*}
+simultaneously, where $\|\cdot\|_F^2$ and $\|\cdot\|^2$ are all polynomials.
+
+\vspace{2mm}
+
+We define a continuous function $\phi: \mathcal{C}\times[0,1]\to \R$ as
+\begin{equation}\phi(x,r):=H(Q,t) - \min_{\substack{\Omega^T = -\Omega \\ \|\Omega\|_F + \|v\| \le 1}} H(Q e^{r\Omega}, t+rv),
+\end{equation}
+which is motivated by \eqref{eq:tan-space} and records the difference of $H$ after possible perturbation.
+
+The function $\phi$ is subanalytic by \Cref{lemma:subana-func} as follows. $H$ is a finite maximum of finite minima of polynomials. Regarding the second term, matrix exponential is restricted to a compact set, and the minimization is taken over a fixed compact subanalytic set \cite{Tamm1981}. Moreover, taking $(\Omega,v)=(0,0)$ shows that $\phi\ge0$ and $\phi(x,0)=0$. 
+
+\vspace{2mm}
+
+Arbitrarily fix $x=(Q,t)\in\mathcal{C}$ and $r\in(0,1]$. The perturbation
+\begin{align*}
+ \{(\Omega,v) :\Omega^\top\! =\! -\Omega,\,\|\Omega\|_F + \|v\|\le 1\} &\to \mathcal{M}\\(\Omega,v) &\mapsto (Qe^{r\Omega},t+rv)
+\end{align*} has full rank at $(\Omega, v) = (0,0)$.
+% Then its Jocobian at $(\Omega,v)=(0,0)$ is 
+% \[JF_{x,r}(0,0) = \begin{bmatrix} rI_{n(n-1)/2} & \\ \ &rI_n \end{bmatrix},\]
+% which is invertible. 
+The Inverse Function Theorem tells that its image contains an open neighborhood of $x$ in $\mathcal M$. 
+
+Since $x\notin\mathcal Z$, this neighborhood contains a point $y$ with $H(y) < H(x)$, who is therefore an admissible perturbation. By the arbitrary of $x$ and $r$, we have that \[\phi(x,r)>0,\ \ \forall\,(x,r)\in \mathcal{C}\times (0,1].\]
+In particular, $\phi(x,r)=0$ implies $r=0.$
+
+\medskip
+\noindent \textbf{Step 3: (select perturbation radius).} Applying the \L ojasiewicz inequality as \Cref{L ojasiewicz} to $\phi(x,r)$ and $r$ on $\mathcal{C}\times[0,1]$, we obtain constants $c,p>0$ depending only on $A,B,\epsilon$, s.t.
+\[ \phi(x,r)\ge c\,r^p.\]
+Since we do not know the exact value of $p$, we introduce $\log$ then, whose any $p$-th power grows slower than linear function. Therefore, let
+\begin{equation}
+r=\frac{1}{\log(1/E)}.
+\end{equation}
+Since \[\frac{\phi(x,r)}{E}\ge \frac{c}{ E\,\left(\log(1/E)\right)^p} \to\infty,\ \ \text{as }E\downarrow0,\]
+there exists $E_0 \in (0,1/e)$ s.t. when $E<E_0$, \[\phi(x,r) > 2E.\]
+
+Let $x \in K_\epsilon \subset \mathcal{C}$ be a critical point of $f$. Choose $(\Omega,v)$ attaining the minimum in $\phi(x,r)$, and define $y=(Qe^{r\Omega},t+rv)$. The approximation bound yields
+\[f(y)-f(x) \le H(y)-H(x)+E = -\phi(x,r)+E \le-E.\]
+
+
+Finally, 
+\begin{align*}
+d_1(x,y) &=\|Qe^{r\Omega}-Q\|_F+r\|v\| \\
+& \le \int_0^r \|e^{u\Omega}\Omega\|_F\,du
++r\|v\|\\
+&= r\bigl(\|\Omega\|_F+\|v\|\bigr)\\
+&\le r =\frac{1}{\log(1/E)}.
+\end{align*}
+\end{proof}
+\begin{remark}
+    This is compatible with $x$ being a local minimizer of $f_{\alpha,\beta}$, since $y$ may lie outside a neighborhood on which $x$ is minimizing. Such neighborhood may shrink as $\alpha,\beta$ vary, whereas $r>0$ is prescribed before the parameters are chosen.
+\end{remark}
+
+
+
+
+% In the algorithm, maybe: when it gets a critical point $x$ of $f$, 
+
+% 1. choose an initial jump $e_0$ with suitable $\alpha,\beta$ s.t. $E_{\alpha,\beta}\le e_0/2$. compute $H(x)$ and search a bounded finite mesh for a point, see if there is a $y$ satisfying $H(x)-H(y)>e_0.$
+
+% 2. if $y$ is found, restart from $y$ for the next gradient descent, keep the same $e_0,\alpha,\beta$, and repeat the perturbation search. 
+
+% \ \ \ \ if no $y$ is found, maybe: change $e_0$ to $e_0/2$? double $\alpha, \beta$? refine the mesh? to some accuracy, then stop?... 
+
+
+% By Theorem 4.11 in \cite{DP2016},
+
+\vspace{5mm}
+
+The following one-dimensional examples conclude this section by illustrating how smoothing affects critical points and local minimizers.
+
+We start with an example in which $A$ and $B$ have different sizes and the minimizer of $d_H$ remains a critical point of the smooth approximation.
+\begin{example}
+   Let $A=\{0\},\ B=\{0,1,2\}$. The choice of $Q$ has no effect, WLOG, choose $Q=\mathrm{id}$. Then
+   \[d_H(QA+t,B)^2=\max\{t^2,(t-1)^2, (t-2)^2\} = \begin{cases}
+        t^2,&t\ge1\\ (t-2)^2,  &t<1
+    \end{cases},\]
+    the unique minimizing translation is $t=1$, and the minimum is $1$. 
+    
+Now consider the smooth relaxation. In our notation,
+\[D_{1j}=(t-j+1)^2,\ \ u_1=e^{-\beta t^2 } + e^{-\beta(t-1)^2} + e^{-\beta(t-2)^2},\ \ v_j=e^{-\beta(t-j+1)^2},\ \ j=1,2,3.\]
+Therefore,
+\[f(Q,t)= \frac{1}{\alpha}\log\left ( u_1^{-\alpha/\beta} + e^{\alpha t^2} + e^{\alpha (t-1)^2} + e^{\alpha (t-2)^2}\right)=:\frac{1}{\alpha}\log F(t).\]
+A straight-forward differentiation gives
+\begin{align*}
+    \frac{\D f}{\D t}\Bigg|_{t=1} &= \frac{1}{\alpha} \frac{1}{F(1)} \Bigg(\frac{-\alpha}{\beta}u_1^{-\frac\alpha\beta-1}\big(e^{-\beta t^2} 2 \beta t+e^{-\beta(t-1)^2}2 \beta (t-1)+ e^{-\beta(t-2)^2}2\beta (t-2)\big)\\
+    &\qquad\qquad \qquad\qquad \qquad +e^{\alpha t^2}2\alpha t+e^{\alpha(t-1)^2}2\alpha(t-1)+ e^{\alpha(t-2)^2}2\alpha (t-2)\Bigg)\Bigg|_{t=1}\\&
+    =0, 
+\end{align*}
+i.e. $(Q,t)=(\mathrm{id}, 1)$ is a critical point of $f$. Thus, in this example, the minimizer of $d_H$ is preserved as a critical point under smoothing.
+\end{example}
+
+\begin{example}
+    Let $A=\{0\}, B=\{0,1,3\}$. Again WLOG, we select $Q = \mathrm{id}$. And
+\[d_H(QA+t,B)^2=\max\{t^2,(t-1)^2, (t-3)^2\} = \begin{cases}
+        t^2,&t\ge 3/2\\ (t-3)^2,  &t<3/2
+    \end{cases},\]
+the unique true minimizing translation is $t^*=3/2$ with $\min d_H = 9/4$.
+
+For the smooth relaxation, the corresponding arguments change to
+\[D_{1j}=(t-b_j)^2,\ \ u_1=e^{-\beta t^2 } + e^{-\beta(t-1)^2} + e^{-\beta(t-3)^2},\ \ v_j=e^{-\beta(t-b_j)^2}.\ \ \]
+We still denote that
+\[f(Q,t)= \frac{1}{\alpha}\log\left ( u_1^{-\alpha/\beta} + e^{\alpha t^2} + e^{\alpha (t-1)^2} + e^{\alpha (t-3)^2}\right):= \frac{1}{\alpha}\log F(t).\]
+Evaluating the first derivative at $3/2$ gives
+\begin{align*}
+    \frac{\D f}{\D t}\Bigg|_{t=\frac32} &= \frac{1}{\alpha} \frac{1}{F(3/2)} \Bigg(\frac{-\alpha}{\beta}u_1^{-\frac\alpha\beta-1}\big(e^{-\beta t^2}2\beta t+e^{-\beta(t-1)^2}2\beta (t-1)+ e^{-\beta(t-3)^2}2\beta (t-3)\big)\\
+    &\qquad\qquad \qquad\qquad \qquad +e^{\alpha t^2}2\alpha t+e^{\alpha(t-1)^2}2\alpha (t-1)+ e^{\alpha(t-3)^2}2\alpha (t-3)\Bigg)\Bigg|_{t=\frac32}\\
+    &=\frac{1}{\alpha}\frac{1}{F(3/2)}\left(\frac{\alpha}{\beta} (2 e^{-9\beta/4}+e^{-\beta/4})^{-\frac{\alpha}{\beta}-1} \beta e^{-\beta/4} + \alpha e^{\alpha/4}\right)\\[2mm]
+    &>0.
+\end{align*}
+Hence the exact minimizing translation $t=3/2$ is not a stationary point of any of these smooth approximations.
+
+\vspace{2mm}
+
+Aiming to provide an application of \Cref{thm}, we will show that $f_{\alpha,\beta}(\mathrm{id},t)$ has a unique critical point for every $\alpha,\beta>0$, and then they converge to $t^*=3/2$. 
+
+Fixing $Q=\mathrm{id}$, recall that $f=\frac{1}{\alpha}F$, a direct computation gives
+\[\frac{F'(t)}{2\alpha} = \sum_{j=1}^3(t-b_j)e^{\alpha(t-b_j)^2} + u_1^{-\alpha/\beta}
+\frac{\sum_{j=1}^3(t-b_j)e^{-\beta(t-b_j)^2}}{u_1}. \] 
+We also have that
+\[u_1^{-\alpha/\beta} \le e^{\alpha(t-b_j)^2}, \quad j=1,2,3.\]
+
+First, we claim that every critical point lies in $(1,3/2)$, as the following cases.
+
+\vspace{1mm}
+
+\noindent \textit{Case I: $t\le0$.} $F'(t)<0$.
+
+\medskip
+\noindent \textit{Case II: $0 < t \le 1$.} A termwise estimate gives
+\begin{align*}\frac{F'(t)}{2\alpha} &\le t e^{\alpha t^2} + (t-1)e^{\alpha (t-1)^2} + (t-3) e^{\alpha (t-3)^2} + u^{-\alpha/\beta} \frac{t\sum_{j=1}^3 e^{-\beta(t-b_j)^2}}{u_1}\\[2mm]
+& =  t e^{\alpha t^2} +  (t-1)e^{\alpha (t-1)^2}+ (t-3) e^{\alpha (t-3)^2} + t u^{-\alpha/\beta} \\[2mm]
+&\le2t e^{\alpha t^2} + (t-3)e^{\alpha(t-3)^2}<0.
+\end{align*}
+\noindent \textit{Case III: $t\ge 3/2$.} Again by a termwise estimate, we have  $t e^{\alpha t^2}+(t-3)e^{\alpha(t-3)^2}\ge 0$ and
+\[\frac{\sum_{j=1}^3(t-b_j)e^{-\beta(t-b_j)^2}}{u_1}+(t-1)=\frac{(2t-1)e^{-\beta t^2}+(2t-2)e^{-\beta(t-1)^2}+(2t-4)e^{-\beta(t-3)^2}}{u_1}>0.\]
+Consequently,
+\[ \frac{F'(t)}{2\alpha} > 0\]
+Thus, $F'(t)<0$ for $t\le1$ and $F'(t)>0$ for $t\ge3/2$. The Intermediate Value Theorem implies our claim.
+
+Next, we show that $F''(t)>0$ on $[1,3/2]$.
+Direct differentiation gives
+\begin{align*}
+\left(u_1^{-\alpha/\beta}\right)''
+& = u_1^{-\alpha/\beta} \left[ \frac{\alpha^2}{\beta^2}\left(\frac{u_1'}{u_1}\right)^2 - \frac{\alpha}{\beta}
+\left(\frac{u_1''}{u_1} -\left(\frac{u_1'}{u_1}\right)^2\right) \right]\\
+&\ge -u_1^{-\alpha/\beta} \frac{\alpha}{\beta} \left(\frac{u_1''}{u_1} - \left(\frac{u_1'}{u_1}\right)^2\right) \\
+&\ge  u_1^{-\alpha/\beta}\alpha\left(2-4\beta \frac{e^{-\beta t^2}+4e^{-\beta(t-3)^2}}{u_1}\right).
+\end{align*}
+For $1\le t\le3/2$, 
+$u_1\ge e^{-\beta(t-1)^2}$ shows
+\[\frac{e^{-\beta t^2}+4e^{-\beta(t-3)^2}}{u_1} \le e^{-\beta}+4e^{-2\beta},\]
+using $\beta e^{-\beta}+4\beta e^{-2\beta}\le3/e$, it follows that
+\begin{align*}
+F''(t) &= \left(u_1^{-\alpha/\beta}\right)'' + \sum_{j=1}^3 \left(2\alpha+4\alpha^2(t-b_j)^2\right) e^{\alpha(t-b_j)^2}\\
+&\ge \alpha u_1^{-\alpha/\beta} \left(2-\frac{12}{e}\right) +2\alpha\sum_{j=1}^3e^{\alpha(t-b_j)^2}\\
+&\ge \alpha u_1^{-\alpha/\beta} \left(8-\frac{12}{e}\right)>0.
+\end{align*}
+
+
+Hence $F$ is strictly convex on $[1,3/2]$. Together with the first order estimate, $F$ and therefore $f$, has a unique critical point,
+which is its unique global minimizer.
+
+Now using \Cref{thm}, we know that these critical points converge to $3/2$ as $\alpha,\beta\to\infty$. It is also a good approximation.
+\end{example}
+
+
+
+\begin{example}\label{example-fail}
+Let $A=B=\{0,1,\ldots,m\}$, where $m\ge2$, and fix $\rho:= \frac{\alpha}{\beta}>0$ with
+\[m>\frac{2^\rho(\rho+1)^{\rho+1}}{\rho^\rho}.\]
+For all sufficiently large $\beta$, the smooth relaxation $f_{\rho\beta,\beta}$ has a local minimizer $(\mathrm{id},t_\beta)$ with $t_\beta\to1/2$ as $\beta\to\infty$. However, $(\mathrm{id},1/2)$ is not
+a local minimizer of $d_H$.
+
+\noindent \textit{Step 1: (the minimizer of $d_H$).} We work on the component $Q=\mathrm{id}$. 
+
+$d_H(A+t, B)=t$, so the true minimizer is unique and it is $(\mathrm{id}, 0)$.
+
+\medskip 
+\noindent \textit{Step 2: (the smoothly relaxed problem).} Consider $\frac{\alpha}{\beta}=\rho >0.$
+\[D_{ij}=(i+t-j)^2,\ \ u_i={\sum_j e^{-\beta(i+t-j)^2}} ,\ \ v_j = {\sum_i e^{-\beta(i+t-j)^2}},\ \ f(Q,t)=\frac{1}{\alpha}\log\left( \sum_{i} \frac{1}{u_i^\rho} + \sum_{j} \frac{1}{v_j^\rho}\right),\]
+adjust the index, then
+\begin{align*}
+    \alpha f(Q,t) &= \log\left(\sum_i \frac{1}{(\sum_j e^{-\beta (i+t-j)^2})^\rho} + \frac{1}{(\sum_j e^{-\beta (-i+t+j)^2})^\rho} \right) = \log\left( 2\sum_i \frac{1}{u_i^\rho}\right).
+\end{align*}
+
+\[\frac{\D f}{\D t} =2 \frac{\sum_i\big( u_i^{-\rho-1} \sum_j(i+t-j)e^{-\beta(i+t-j)^2}\big)}{\sum_i u_i^{-\rho}}\]
+
+
+% \noindent guess:
+
+% for interior points $1<i<m$, distance is $d(i+t, B)=\begin{cases}t  &t<1/2\\ 1-t &t>1/2\end{cases}$. In the smooth relaxation, all these terms have contributions. If we have a lot interior points, $t-1$ may be more important than the true distance $t$. be careful at $1/2$.
+
+
+Comparing \[\frac{e^{-\beta(t-k)^2}}{e^{-\beta t^2}} = e^{-\beta(k^2-2kt)},\ \ k=-2m,\cdots,2m.\]
+consider $t\gtrsim 1/2$, 
+except $k=0,1$, everyone else will make the ratio converge to 0 as $\beta\to \infty$. so in the numerator, the main terms here are $e^{-\beta(t-1)^2}$ and $e^{-\beta t^2}$, whose ratio leads to
+\[\frac{e^{-\beta(t-1)^2}}{e^{-\beta t^2}} = e^{-\beta(1-2t)} =:c \ \ \Longrightarrow \  \ t=\frac{\beta + \log c}{2\beta}. \ \ (c>1.)\]
+At this value of $t$, we have the asymptotic estimate of $u_i$ as follows
+\[u_i=\begin{cases}
+e^{-\beta t^2}\big(1+c+\text{tail}_{i,\beta}(c)\big),&1\le i\le m,\\
+e^{-\beta t^2}\big(1+\text{tail}_{m+1,\beta}(c)\big),&i=m+1.
+\end{cases},\]
+where $|\text{tail}_{i,\beta}|\le C(K)\,e^{-\beta}$ on each compact set $K$. As $\beta\to \infty$, 
+\[e^{\beta t^2}u_i\to\begin{cases}1+c & 1\le i\le m\\
+1 &i=m+1
+\end{cases},\ \ e^{\beta t^2}\sum_{j}(i+t-j)e^{-\beta(i+t-j)} \to
+% \frac{te^{-\beta t^2}+(t-1)e^{-\beta(t-1)^2}}{e^{-\beta t^2}}
+\begin{cases}
+     \frac{1}{2}-\frac{c}{2} &1\le i\le m\\
+     \frac{1}{2} &i=m+1
+\end{cases}.\]
+
+
+Therefore, 
+\begin{align*}
+    \frac{\D f}{\D t}\Bigg|_{t=\frac{\beta + \log c}{2\beta}} &=   2 \frac{\sum_i\big( u_i^{-\rho-1} \sum_j(i+t-j)e^{-\beta(i+t-j)^2}\big)}{\sum_i u_i^{-\rho}}\\[1mm]
+    &= 2 \frac{\sum_i\big( (e^{\beta t^2}u_i)^{-\rho-1} \cdot e^{\beta t^2}\sum_j(i+t-j)e^{-\beta(i+t-j)^2}\big)}{\sum_i (e^{\beta t^2}u_i)^{-\rho}}\\[1mm]
+    &\xrightarrow{\beta\to\infty} 2\frac{m(1+c)^{(-1-\rho)}\left(\frac{1}{2}-\frac{c}{2}\right) + \frac{1}{2}}{m(1+c)^{-\rho} + 1}\\[1mm]
+    &= \frac{m(1-c) + (1+c)^{\rho +1}}{m(1+c)+(1+c)^{\rho+1}.}
+\end{align*}
+
+We now fosuc on the numerator. Since
+$\displaystyle \min_{c>1}\frac{(1+c)^{\rho+1}}{c-1} = \frac{2^\rho(\rho+1)^{\rho+1}}{\rho^\rho} < m,$ there exists $c_-, c_+$ s.t.
+\[(1+c_-)^{\rho+1}<m(c_--1),\ \ (1+c_+)^{\rho+1}>m(c_+-1),\]
+which implies 
+\[\frac{\D f_{\rho\beta,\beta}}{\D t} \Bigg|_{t=\frac12+\frac{\log c_-}{2\beta}}<0,\ \ \frac{\D f_{\rho\beta,\beta}}{\D t} \Bigg|_{t=\frac12+\frac{\log c_+}{2\beta}}>0. \]
+
+By the Mean Value Theorem, $f_{\rho\beta,\beta}(\mathrm{id},t)$
+attains its minimum at some $t_\beta \in \left(
+\frac{1}{2}+\frac{\log c_-}{2\beta},
+\frac{1}{2}+\frac{\log c_+}{2\beta}
+\right)$. Consequently,  as $\beta\to\infty$, $t_\beta\to1/2$, which is not a local minimizer of $H$.
+
+This example highlights the interaction between the smoothing ratio and the geometry of the sets: for every fixed $\rho>0$, the failure occurs for sufficiently large $m$, so no fixed ratio guarantees preservation of local minimizers uniformly over all finite point sets.
+
+% For instance, let $m=99$. From this counter example, I can feel a little about $\rho=\alpha/\beta$. If $\rho$ s.t.
+%     \[(1+c)^{\rho +1} > 99(c-1),\ \ \forall c>1, \]
+%     i.e. $\rho$ is big enough, then  this case won't happen. 
+
+% Precisely, consider the function $c\mapsto \frac{(1+c)^{\rho +1 }}{c-1}=:g(c)$, whose min is at $c=\frac{\rho+2}{\rho}.$ we need 
+% \[\min g= g\left(\frac{\rho+2}{\rho}\right) = \frac{(2\rho+2)^{\rho+1}}{2\rho^{\rho}} > 99.\]
+% A numerical solution gives $\rho \approx 3.275.$
+
+\end{example}
+
+\section{Algorithm and Computational demonstration}
+\label{sec-computation}
+
+Lemma \ref{compact-sublevel} establishes that the sublevel sets of the smooth relaxation $f_{\alpha,\beta}$ are compact for any $x_0$. Remarkably, Boumal \cite{Boumal2023} Prop 6.31 shows that this is sufficient for the sequence of iterates generated by the Riemannian Trust Region (RTR) method, with truncated Conjugate Gradient (tCG) to have at least one accumulation point, and that any such accumulation point is a critical point of $f_{\alpha,\beta}$. We refer the reader to chapter 6 \cite{Boumal2023} for an excellent coverage of both these algorithms and their convergence properties. 
+
+We can combine these convergence guarantees with prop \ref{nearby-min} to justify a practical minded (and as we shall see surprisingly accurate) algorithm. Simply stated we run the RTR algorithm to generate a candidate critical point $x_0$ then we randomly sample a perturbations in the ball around $x_0$ and check to see if any of these produce a decrease in the function value, if they do we accept and rerun RTR hoping to converge to a better critical point. On the Euclidean factor sampling and perturbing is straightforward. For the orthogonal factor we retreat to the tangent space and use the matrix exponential to get a perturbation to our current orthogonal matrix.
+
+\begin{algorithm}
+\caption{RTR Optimization with Random Sampling Minima Escape}\label{alg:cap}
+\begin{algorithmic}
+\Procedure{approx-$d_{EH}$}{}
+\Require 
+\Statex $A \in \mathbb{R}^{m,k}, B \in \mathbb{R}^{n,k}$ $\alpha,\beta \geq 0$
+\Statex SkewRadius  $\geq 0$,  EucRadius  $\geq 0$
+\Statex Samples $\geq 0$, Trials $\geq 1$
+\Statex $x_0 \in O(n) \times \mathbb{R}^n$
+\For{$j=i \cdots$ Trials}
+    \State $Q,t,c^* \gets \Call{RTR-OPT}{f_{\alpha,\beta},A,B,x_0}$ \Comment{Call Trust Region Subroutine to get a minimizer, $c^*$ is the objective evaluated at the minimizer.}
+    \For{$i=1, \cdots, $ Samples}
+        \State $S \gets \Call{Sample-Skew}{\text{SkewRadius}}$ \Comment{Sample a ball at the origin of the tangent space}
+        \State $p \gets \Call{Sample-Ball}{\text{EucRadius}}$ \Comment{Sample a ball at the origin in euclidean space}
+        \State $\overline{Q} \gets Qe^S$
+        \State $\overline{t} \gets t + p$
+        \If{$f_{\alpha,\beta}(\overline{Q},\overline{t}) < c^*$}
+            \State $x_0 \gets (\overline{Q}, \overline{t})$
+            \State \textbf{break}
+        \EndIf
+    \EndFor
+\EndFor
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+
+
+\subsection{Probabilistic Results for the Exact Isometry Case}
+
+In order to empirically evaluate this algorithm we conduct the following experiment. 
+\begin{enumerate}
+    \item Sample $A \in \mathbb{R}^{n\times d}$ with normally distributed entries
+    \item Sample $Q$ according to the Haar measure on $SO(n)$
+    \item Sample $t$ with normally distributed entires
+    \item Set $B = AQ + t$ and run approx$-d_{EH}$
+\end{enumerate}
+Given this set up we know the exact minimizer $(Q^*,t^*)$ and that $d_{EH}$ can obtain its global minimum of zero. We can repeat this process a fixed number of times and for a given $\epsilon > 0$ record how many times the solution to the relaxation $(Q,t)$ is within $\epsilon$ of the true solution as measured in the Frobenius norm. We can also record how many times we obtain $d_{EH} < \epsilon$.
+
+Remarkably in dimensions 2 and 3 our randomized algorithm consistently finds solutions to the relaxation that are in fact global solutions to $d_{EH}$ for this problem. We record the results in the following table. In all the experiements, $|A| = 50$ we run 1000 trials with $\epsilon = 10^{-6}$. For the sampling procedure we set SkewRadius$=5$ and EucRadius$=0.1$. We also found that centering $A$ at the origin is essential for obtaining good convergence results.
+
+\begin{table}[ht]
+    \centering
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        $n$ & $d_{EH} < \varepsilon$ 
+            & $\|Q^* - Q\| < \varepsilon$
+            & $\|t^* - t\| < \varepsilon$
+            & Both Less \\
+        \hline
+        2 &  95.2\% & 96.2\% &  96.2\% & 96.2\% \\
+        \hline
+        3 & 81.1\% & 83.8\% &  83.8\% & 83.8\% \\
+        \hline
+        4 & 5.5\% & 5.9\% & 5.9\% &  5.9\%\\
+        \hline
+    \end{tabular}
+    \caption{Approximation results for different dimensions.}
+    \label{tab:approx_results}
+\end{table}
+
+
+\subsection{Sampling Effects}
+
+Our algorithm works on finite sets of points. Anyone interested in applying it to say, a surface, would have to sample it before running the algorithm. With this in mind it is natural to ask how the solution our algorithm produces depends on the sampling. We propose the following experiment to shine some light on this question.
+
+\begin{enumerate}
+    \item Fix a rotation and translation $Q,t$
+    \item Take two samples $S_1,S_2$ with an equal number of points from the same underlying set $X$
+    \item produce $Q_1, t_1 = \text{approx}-d_{EH}(S_1, S_1Q + t)$ and $Q_2, t_2 = \text{approx}-d_{EH}(S_2, S_2Q + t)$
+    \item measure $||Q_1 - Q_2||$ and $||t_1 - t_2||$ and the $d_{EH}$ for each solution
+\end{enumerate}
+
+If we repeat this process many times we can then look at the average of these quantities. It is also relevant to see how these averages scale as we increase the sizes of the underlying sample. Ideally, we would like the distance between the solutions to be small for each sample and we would also like the averages to stabilize as we increase the number of samples. 
+
+For this experiment we take an image of a filled in region in the plane, convert it to a set of points using thresholding and then uniformly sample these point see fig for an example
+
+\includegraphics[scale=0.5]{samples.png}
+
+We conducted this experiment with 50 trials of sample pairs and increased the size of the sample by 50 points each time from 100 up to 1000 sample points.
+
+\includegraphics[scale=0.4]{sampling_size_sweep.png}
+
+We can see that the distances are small, but that the averages do not clearly stabilize as we increase the sample size. In a similar vein one can ask what happens if we take two samples and find their approximate distance without applying any translation. One would hope that as the sample size approaches the size of the underlying set we converge to the identity rotation and zero translation because eventually we are sampling the exact same set. The following graphs measure the deviation from these expected solutions
+
+
+\includegraphics[scale=0.5]{sampling-same-sets-more-points.png}
+
+We note that the deviations are small and begin to approach zero as the sample size increases to 5,000 points which is roughly 20\% of the number of points in the underlying set. This suggests that we do not need to have an enormous sample in order to get a good estimate of the $d_{EH}$ of the sets under consideration.
+
+\section{Notes on Previous Work}
+\label{sec:previous}
+
+Hausdorff-based image comparison was studied by Huttenlocher, Klanderman, and Rucklidge~\cite{HuttenlocherKR1993}. Computing this distance leads to a nonsmooth and generally nonconvex problem, since nearest-neighbor assignments and the points attaining the largest distance can change with the transformation.
+
+Smoothing methods replace nonsmooth objectives with differentiable approximations. They have been studied for structured convex problems~\cite{Nesterov2005}, nonconvex minimization~\cite{Chen2012}, and shape deformation and statistics~\cite{CharpiatFK2005}. For finite point sets, log-sum-exp approximations apply directly to the minimum and maximum operations defining the Hausdorff distance. The resulting objective can be optimized on $O(n)\times\R^n$ using Riemannian methods~\cite{Boumal2023}, with convergence and complexity guarantees available for gradient descent and trust-region methods under suitable assumptions~\cite{BoumalAC2019}.
+
+However, accurate approximation of function values does not ensure preservation of local minimizers. This distinction matters when a local solver is used to minimize the smooth objective. Related approaches combining smoothing and neighborhood exploration include smoothing direct-search methods~\cite{GarmanjaniV2013} and covering steps designed to strengthen local convergence guarantees~\cite{AudetBB2025}.
+
+
+
+
+
+\begin{thebibliography}{9}
+
+
+
+\bibitem{AudetBB2025}
+C.~Audet, P.-Y. Bouchet, and L.~Bourdin,
+\emph{Convergence towards a local minimum by direct search methods with
+a covering step},
+Optimization Letters \textbf{19} (2025), 211--231.
+% \url{https://doi.org/10.1007/s11590-024-02165-2}.
+
+
+
+\bibitem{Boumal2023}
+N.~Boumal,
+\emph{An Introduction to Optimization on Smooth Manifolds},
+Cambridge University Press, Cambridge, 2023.
+%  \url{https://doi.org/10.1017/9781009166164}.
+
+\bibitem{BoumalAC2019}
+N.~Boumal, P.-A. Absil, and C.~Cartis,
+\emph{Global rates of convergence for nonconvex optimization on manifolds},
+IMA Journal of Numerical Analysis \textbf{39} (2019), no.~1, 1--33.
+% \url{https://doi.org/10.1093/imanum/drx080}.
+
+\bibitem{BolteDL2006}
+J. Bolte, A. Daniilidis and A.~S. Lewis, The \L ojasiewicz inequality for nonsmooth subanalytic functions with applications to subgradient dynamical systems, SIAM J. Optim. {\bf 17} (2006), no.~4, 1205--1223. 
+% https://doi.org/10.1137/050644641
+
+
+\bibitem{CharpiatFK2005}
+G.~Charpiat, O.~Faugeras, and R.~Keriven,
+\emph{Approximations of shape metrics and application to shape warping
+and empirical shape statistics},
+Foundations of Computational Mathematics \textbf{5} (2005), no.~1, 1--58.
+% \url{https://doi.org/10.1007/s10208-003-0094-x}.
+
+
+\bibitem{Chen2012}
+X.~Chen,
+\emph{Smoothing methods for nonsmooth, nonconvex minimization},
+Mathematical Programming \textbf{134} (2012), no.~1, 71--99.
+% \url{https://doi.org/10.1007/s10107-012-0569-0}.
+
+
+\bibitem{DP2016}
+Alberto Dolcetti and Donato Pertici, Skew symmetric logarithms and geodesics on $O_n(\mathbb{R})$, arXiv:1611.00588 [math.DG] (2016).
+
+
+\bibitem{GarmanjaniV2013}
+R.~Garmanjani and L.~N. Vicente,
+\emph{Smoothing and worst-case complexity for direct-search methods in
+nonsmooth optimization},
+IMA Journal of Numerical Analysis \textbf{33} (2013), no.~3, 1008--1028.
+% \url{https://doi.org/10.1093/imanum/drs027}.
+
+
+\bibitem{HuttenlocherKR1993}
+D.~P. Huttenlocher, G.~A. Klanderman, and W.~J. Rucklidge,
+\emph{Comparing images using the Hausdorff distance},
+IEEE Transactions on Pattern Analysis and Machine Intelligence
+\textbf{15} (1993), no.~9, 850--863.
+% \url{https://doi.org/10.1109/34.232073}.
+
+
+\bibitem{Nesterov2005}
+Y.~Nesterov,
+\emph{Smooth minimization of non-smooth functions},
+Mathematical Programming \textbf{103} (2005), no.~1, 127--152.
+% \url{https://doi.org/10.1007/s10107-004-0552-5}.
+
+\bibitem{Tamm1981}
+M. Tamm, Subanalytic sets in the calculus of variation, Acta Math. {\bf 146} (1981), no.~3-4, 167--199.
+% \url{https://doi.org/10.1007/BF02392462}
+
+
+
+
+
+
+\end{thebibliography}
+
+
+
+
+
+
+
+
+
+
+\end{document}
