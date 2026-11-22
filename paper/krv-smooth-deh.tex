@@ -80,78 +80,6 @@
 \maketitle
 
 \tableofcontents
-% \section{Introduction}
-
-% Comparing finite point sets independently of their position and orientation is a natural problem in image analysis and geometric computation. For nonempty finite sets $A,B\subset\R^n$, the Euclidean Hausdorff distance is defined by
-% \[ d_{EH}(A,B) =\inf_{(Q,t)\in O(n)\times\R^n}d_H(QA+t,B).\]
-% \begin{figure}[htbp]
-% \centering
-% \begin{tikzpicture}[
-%   scale=1.05,
-%   pointA/.style={
-%     circle,fill=blue,inner sep=2pt
-%   },
-%   pointB/.style={
-%     rectangle,draw=green!75!black,
-%     fill=green!40,inner sep=2pt
-%   },
-%   connection/.style={densely dashed,gray!85},
-%   >=Stealth
-% ]
-
-% % (a) 
-% \begin{scope}
-%   \node at (0,2.55) {(a) original sets};
-%  %set B.
-%   \foreach \x/\y in
-% {-1.5/-.75,-1.5/.75,1.5/-.75,1.5/.75}
-%     \node[pointB] at (\x,\y) {};
-
-%   %set A.
-%   \begin{scope}[shift={(-.65,1)},rotate=30]
-%     \foreach \x/\y in {-1/-.5,-1/.5,1/-.5,1/.5}
-%       \node[pointA] at (\x,\y) {};
-%   \end{scope}
-
-%   \node[blue] at (-1.2,1.75) {$A$};
-%   \node[green!75!black,right] at (1.65,-.75) {$B$};
-% \end{scope}
-
-% % transformation.
-% \draw[->,thick] (2.1,.4) -- (4.1,.4)
-%   node[midway,above=5pt] {$(Q,t)$}
-%   node[midway,below=5pt,font=\small] {minimize $d_H$};
-
-% % (b) optimization 
-% \begin{scope}[shift={(6.2,0)}]
-%   \node at (0,2.55) {(b) optimization};
-
-%   % Nearest-neighbor distances.
-%   \foreach \x/\y in {-1/-.5,-1/.5,1/-.5,1/.5}
-%     \draw[connection]
-%       (\x,\y) -- ({1.5*\x},{1.5*\y});
-% %highlight
-%   \draw[thick] (1,.5) -- (1.5,.75)
-%     node[midway,above=4pt] {$d$};
-
-%   \foreach \x/\y in
-%     {-1.5/-.75,-1.5/.75,1.5/-.75,1.5/.75}
-%     \node[pointB] at (\x,\y) {};
-
-%   \foreach \x/\y in {-1/-.5,-1/.5,1/-.5,1/.5}
-%     \node[pointA] at (\x,\y) {};
-
-%   \node[blue] at (0,0) {$QA+t$};
-%   \node[green!75!black,right] at (1.65,-.75) {$B$};
-
-%   \node at (0,-1.45)
-%     {$d=d_H(QA+t,B)=d_{EH}(A,B)$};
-% \end{scope}
-
-% \end{tikzpicture}
-% \caption{a geometric example of Euclidean Hausdorff distance.}
-% \label{fig1}
-% \end{figure}
 
 % \section{Outline for Tutorial Introduction}$ $
 
@@ -479,40 +407,6 @@ Hence the exponential map on $\mathcal{M}$ is
 (Qe^\Omega,t+v). \]
 These facts motivate our perturbation arguments in Section 3.
 
-% \begin{align*}\mathrm{proj}_XU &= X \, \mathrm{skew} \left( X^TU\right)\\
-% \mathrm{grad}f(X) &= X\,\mathrm{skew}(X^T \mathrm{grad}\bar f(X)) 
-%     \end{align*}
-
-
-
-	
-	% From here on we will omit the sets $A,B$ from the subscript of $f$ whenever it is superfluous. Seen this way $f$ is clearly continuous but non smooth, however there are convenient smooth approximations to the max and min. Here we use LogSumExp (LSE)
-	% \begin{align*}
-	% 	\max( x_1, ..., x_n) \approx LSE(x_1, ..., x_n) = \frac{1}{\alpha} \log(\sum_{i=1}^n e^{\alpha x_i})
-	% \end{align*}
-	% Where $\alpha > 0$ and as $\alpha \to \infty$ we converge to the max function. Similarly we have 
-	% \begin{align*}
-	% 	\min( x_1, ..., x_n) \approx -LSE(-x_1, ..., -x_n) = -\frac{1}{\beta} \log(\sum_{i=1}^n e^{-\beta x_i})
-	% \end{align*}
-	
-	% Let $\alpha,\beta > 0$ and introduce the following notation
-	% \begin{align*}
-	% 	D_{ij}(Q,t) &= ||Qa_i + t - b_j||^2\\
-	% 	u_i(Q,t) &= \log (\sum_{j=1}^N e^{-\beta D_{ij}(Q,t)} )\\
-	% 	v_j(Q,t) &= \log ( \sum_{i=1}^M e^{-\beta D_{ij}(Q,t)} ) \\
-	% \end{align*}
-	
-	% \begin{align*}
-	% 	f: O(n) \times \mathbb{R}^n &\rightarrow \mathbb{R}\\
-	% 	f(Q,t)  &= \frac{1}{\alpha} \log \left( \sum_{i=1}^M e^{-\frac{\alpha}{\beta} u_i(Q,t)} + \sum_{j=1}^N e^{-\frac{\alpha}{\beta} v_j(Q,t)} \right)  \\
-	% \end{align*}
-	
-	% then we would like to show that 
-	% \begin{enumerate}
-	% 	\item $\exists c > -\infty$ s.t. $f(Q,t) \geq c$\\
-	% 	\item For some appropriate $x_0 = (Q_0, t_0) \in \mathcal{M}$ the sublevel set $\{x \in \mathcal{M} | f(x) \leq f(x_0)\}$ is compact.
-	% \end{enumerate}
-
 
 \subsection{Synopsis of the next section} 
 
@@ -532,13 +426,6 @@ Hausdorff residuals. These results demonstrate the practical value of
 the approach for low-dimensional point-set registration and support
 its use in comparing sampled shapes independently of their position
 and orientation.
-
-% \vspace{3mm}
-
-% The paper is organized as follows. Section 2 introduces the notation and the log-sum-exp approximation. Section 3 establishes the convergence and perturbation results with simple analytical examples. Section 4 presents the Riemannian Trust Region algorithm with random perturbations and reports numerical experiments on isometry recovery and the effects of sampling.
-
-
-
 
 
 
@@ -728,11 +615,11 @@ by the continuity at $x$, there is a smaller open neighborhood $V_x\subset U_x$ 
 \noindent\textit{Step 2: (a uniform selection).} The family $\{V_x\}_{x\in K_\epsilon}$ is an open cover of $K_\epsilon$. By compactness, it has a finite subcover:
 \[K_\epsilon \subset \bigcup_{i=1}^{m} V_{x_i}.\]
 Writing $\delta_i := \delta_{x_i}$, choose
-\[\delta:=\min_{1\le i\le m}\delta_i>0\  \text{ and }\   E_0:=\frac{2}{3} \delta,\]
+\[\delta:=\min_{1\le i\le m}\delta_i>0\  \text{ and }\   E_0:=\delta,\]
 by \Cref{eq:bounds},
 \[ f(p)-f(q)\le H(p)-H(q)+ 2E,\ \ \forall\,p,q\in\mathcal M.\]
 Suppose now that $E<E_0$, for every $z\in K_\epsilon$, there exists at least one $i\in\{1,\ldots,m\}$ s.t.
-\[f(y_{x_i})-f(z) \le H(y_{x_i})-H(z)+ 2E \le -2\delta_i+ 2E \le -2\delta + 2E \le -E.\]
+\[f(y_{x_i})-f(z) \le H(y_{x_i})-H(z)+ E \le -2\delta_i+ E \le -2\delta + E \le -E.\]
 Moreover, both $z$ and $y_{x_i}$ belong to
 $U_{x_i}\subset B(x_i,r/2)$, thus
 \[d(z,y_{x_i}) \le r, \]
@@ -988,10 +875,6 @@ adjust the index, then
 
 \[\frac{\D f}{\D t} =2 \frac{\sum_i\big( u_i^{-\rho-1} \sum_j(i+t-j)e^{-\beta(i+t-j)^2}\big)}{\sum_i u_i^{-\rho}}\]
 
-
-% \noindent guess:
-
-% for interior points $1<i<m$, distance is $d(i+t, B)=\begin{cases}t  &t<1/2\\ 1-t &t>1/2\end{cases}$. In the smooth relaxation, all these terms have contributions. If we have a lot interior points, $t-1$ may be more important than the true distance $t$. be careful at $1/2$.
 
 
 Comparing \[\frac{e^{-\beta(t-k)^2}}{e^{-\beta t^2}} = e^{-\beta(k^2-2kt)},\ \ k=-2m,\cdots,2m.\]
