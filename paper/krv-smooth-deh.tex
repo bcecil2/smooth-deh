@@ -586,9 +586,7 @@ For convenience, we also introduce the following metric $d_1$ on $\mathcal{M}$ d
 \[d_1\big((Q,t), (P,s)\big) = \|Q-P\|_F + \|t-s\|.\]
 
 We therefore examine whether the critical points separated from the true mimimizers admit nearby decreasing perturbations as follows.
-
-\textcolor{blue}{Here is the old version of the perturbation prop.}
-\begin{proposition}[old version]\label{nearby-min}
+\begin{proposition}[version 1]\label{nearby-min}
     Let $\mathcal{Z}$  be the set of local minimizers of $d_H(QA+t,B)^2$.  For arbitrary fixed $\epsilon>0$ and $r>0$, there exists $E_0 > 0 $ s.t. whenever $E<E_0$,  for every critical point $x$ of $f_{\alpha,\beta}$ that satisfies $\mathrm{dist}(x,\mathcal{Z})>\epsilon$,we can find a point $y\in\mathcal{M}$ with
     \[d(x,y)\le r,\ \ f_{\alpha,\beta}(y) \le f_{\alpha,\beta}(x) -E.\]
 \end{proposition}
@@ -626,11 +624,9 @@ $U_{x_i}\subset B(x_i,r/2)$, thus
 i.e. $y_{x_i}$ is an admissible perturbation of $z$.
 \end{proof}
 
-\vspace{2cm}
+Using the subanalytic version of the {\L}ojasiewicz inequality, we can then provide an explicit and uniform choice of the perturbation radius $r$ in \Cref{nearby-min}.
 
-\textcolor{blue}{Below is the added version with explicit $r$}
-
-\begin{proposition}[new version]\label{nearby-min}
+\begin{proposition}[version 2]
     Let $\mathcal{Z}$  be the set of local minimizers of $d_H(QA+t,B)^2$.  For arbitrary fixed $\epsilon>0$, there exists $E_0 = E_0(A,B,\epsilon) >0 $ s.t. whenever $E<E_0$,  for every critical point $x$ of $f_{\alpha,\beta}$ that satisfies $\mathrm{dist}(x,\mathcal{Z})>\epsilon$, we can find a point $y\in\mathcal{M}$ with
     \[d_1(x,y)\le \frac{1}{\log(1/E)},\ \ f_{\alpha,\beta}(y) \le f_{\alpha,\beta}(x) -E.\]
 \end{proposition}
@@ -644,7 +640,11 @@ To set the stage for the proof, we list several technical tools from subanalytic
 form: \[ \bigcup_{i=1}^p \bigcap_{j=1}^q \{x\in V: f_{ij}(x) =0,\ g_{ij}(x)>0,\]
 where the functions $f_{ij},\, g_{ij}: V \to \R$ are real-analytic for all $1 \le  i \le p,\ 1 \le j \le q$.
 
-\noindent (2)  Given $n \in \N_+$, a function $f:\R^n \to \R\cup \{\pm \infty\}$ is called \textit{subanalytic} if its graph is a subanalytic subset of $\R^n \times \R$.
+\noindent (2) The set $A$ is called \textit{subanalytic} if each point of $\R^n$ admits a neighborhood $V$ such that
+\[A \cap V = \{x\in \R^n: (x,y)\in B\},\]
+where $B$ is a bounded semianalytic subset of $\R^n\times \R^m$ for some $m\ge 1$.
+
+\noindent (3)  Given $n \in \N_+$, a function $f:\R^n \to \R\cup \{\pm \infty\}$ is called \textit{subanalytic} if its graph is a subanalytic subset of $\R^n \times \R$.
 \end{definition}
 \begin{lemma}\cite[Corollary 1.3.8]{Tamm1981}\label{lemma:subana-func}
  For any finite set $\{f_j\}_{j=1}^p$ of subanalytic functions, $\max_{j} f_j$ and $\min_j f_j$ are also subanalytic. 
@@ -685,7 +685,7 @@ Indeed, each metric ball $B(x_i, \frac{\epsilon}{2})$ is defined by finitely
 many real analytic inequalities.
 Precisely, $\|Q-Q_i\|_F + \|t-t_i\| \le \frac{\epsilon}{2}$ can be equivalently rewritten as
 \begin{align*}
-\frac{\epsilon^2}{4}\|Q-Q_i\|_F^2 - \|t-t_i\|^2 &\ge 0,\\[1mm]
+\frac{\epsilon^2}{4} - \|Q-Q_i\|_F^2 - \|t-t_i\|^2 &\ge 0,\\[1mm]
 \left(\frac{\epsilon^2}{4}- \|Q-Q_i\|_F^2 -\|t-t_i\|^2\right)^2 &\ge 4\|Q-Q_i\|_F^2 \, \|t-t_i\|^2,
 \end{align*}
 simultaneously, where $\|\cdot\|_F^2$ and $\|\cdot\|^2$ are all polynomials.
@@ -740,20 +740,6 @@ d_1(x,y) &=\|Qe^{r\Omega}-Q\|_F+r\|v\| \\
     This is compatible with $x$ being a local minimizer of $f_{\alpha,\beta}$, since $y$ may lie outside a neighborhood on which $x$ is minimizing. Such neighborhood may shrink as $\alpha,\beta$ vary, whereas $r>0$ is prescribed before the parameters are chosen.
 \end{remark}
 
-
-
-
-% In the algorithm, maybe: when it gets a critical point $x$ of $f$, 
-
-% 1. choose an initial jump $e_0$ with suitable $\alpha,\beta$ s.t. $E_{\alpha,\beta}\le e_0/2$. compute $H(x)$ and search a bounded finite mesh for a point, see if there is a $y$ satisfying $H(x)-H(y)>e_0.$
-
-% 2. if $y$ is found, restart from $y$ for the next gradient descent, keep the same $e_0,\alpha,\beta$, and repeat the perturbation search. 
-
-% \ \ \ \ if no $y$ is found, maybe: change $e_0$ to $e_0/2$? double $\alpha, \beta$? refine the mesh? to some accuracy, then stop?... 
-
-
-% By Theorem 4.11 in \cite{DP2016},
-
 \vspace{5mm}
 
 The following one-dimensional examples conclude this section by illustrating how smoothing affects critical points and local minimizers.
@@ -772,7 +758,7 @@ Therefore,
 \[f(Q,t)= \frac{1}{\alpha}\log\left ( u_1^{-\alpha/\beta} + e^{\alpha t^2} + e^{\alpha (t-1)^2} + e^{\alpha (t-2)^2}\right)=:\frac{1}{\alpha}\log F(t).\]
 A straight-forward differentiation gives
 \begin{align*}
-    \frac{\D f}{\D t}\Bigg|_{t=1} &= \frac{1}{\alpha} \frac{1}{F(1)} \Bigg(\frac{-\alpha}{\beta}u_1^{-\frac\alpha\beta-1}\big(e^{-\beta t^2} 2 \beta t+e^{-\beta(t-1)^2}2 \beta (t-1)+ e^{-\beta(t-2)^2}2\beta (t-2)\big)\\
+    \frac{\D f}{\D t}\Bigg|_{t=1} &= \frac{1}{\alpha} \frac{1}{F(1)} \Bigg(\frac{\alpha}{\beta}u_1^{-\frac\alpha\beta-1}\big(e^{-\beta t^2} 2 \beta t+e^{-\beta(t-1)^2}2 \beta (t-1)+ e^{-\beta(t-2)^2}2\beta (t-2)\big)\\
     &\qquad\qquad \qquad\qquad \qquad +e^{\alpha t^2}2\alpha t+e^{\alpha(t-1)^2}2\alpha(t-1)+ e^{\alpha(t-2)^2}2\alpha (t-2)\Bigg)\Bigg|_{t=1}\\&
     =0, 
 \end{align*}
@@ -784,7 +770,7 @@ i.e. $(Q,t)=(\mathrm{id}, 1)$ is a critical point of $f$. Thus, in this example,
 \[d_H(QA+t,B)^2=\max\{t^2,(t-1)^2, (t-3)^2\} = \begin{cases}
         t^2,&t\ge 3/2\\ (t-3)^2,  &t<3/2
     \end{cases},\]
-the unique true minimizing translation is $t^*=3/2$ with $\min d_H = 9/4$.
+the unique true minimizing translation is $t^*=3/2$ with $\min_t d_H(A+t, B)^2 = 9/4$.
 
 For the smooth relaxation, the corresponding arguments change to
 \[D_{1j}=(t-b_j)^2,\ \ u_1=e^{-\beta t^2 } + e^{-\beta(t-1)^2} + e^{-\beta(t-3)^2},\ \ v_j=e^{-\beta(t-b_j)^2}.\ \ \]
@@ -792,7 +778,7 @@ We still denote that
 \[f(Q,t)= \frac{1}{\alpha}\log\left ( u_1^{-\alpha/\beta} + e^{\alpha t^2} + e^{\alpha (t-1)^2} + e^{\alpha (t-3)^2}\right):= \frac{1}{\alpha}\log F(t).\]
 Evaluating the first derivative at $3/2$ gives
 \begin{align*}
-    \frac{\D f}{\D t}\Bigg|_{t=\frac32} &= \frac{1}{\alpha} \frac{1}{F(3/2)} \Bigg(\frac{-\alpha}{\beta}u_1^{-\frac\alpha\beta-1}\big(e^{-\beta t^2}2\beta t+e^{-\beta(t-1)^2}2\beta (t-1)+ e^{-\beta(t-3)^2}2\beta (t-3)\big)\\
+    \frac{\D f}{\D t}\Bigg|_{t=\frac32} &= \frac{1}{\alpha} \frac{1}{F(3/2)} \Bigg(\frac{\alpha}{\beta}u_1^{-\frac\alpha\beta-1}\big(e^{-\beta t^2}2\beta t+e^{-\beta(t-1)^2}2\beta (t-1)+ e^{-\beta(t-3)^2}2\beta (t-3)\big)\\
     &\qquad\qquad \qquad\qquad \qquad +e^{\alpha t^2}2\alpha t+e^{\alpha(t-1)^2}2\alpha (t-1)+ e^{\alpha(t-3)^2}2\alpha (t-3)\Bigg)\Bigg|_{t=\frac32}\\
     &=\frac{1}{\alpha}\frac{1}{F(3/2)}\left(\frac{\alpha}{\beta} (2 e^{-9\beta/4}+e^{-\beta/4})^{-\frac{\alpha}{\beta}-1} \beta e^{-\beta/4} + \alpha e^{\alpha/4}\right)\\[2mm]
     &>0.
@@ -803,7 +789,7 @@ Hence the exact minimizing translation $t=3/2$ is not a stationary point of any 
 
 Aiming to provide an application of \Cref{thm}, we will show that $f_{\alpha,\beta}(\mathrm{id},t)$ has a unique critical point for every $\alpha,\beta>0$, and then they converge to $t^*=3/2$. 
 
-Fixing $Q=\mathrm{id}$, recall that $f=\frac{1}{\alpha}F$, a direct computation gives
+Fixing $Q=\mathrm{id}$, recall that $f=\frac{1}{\alpha} \log F$, a direct computation gives
 \[\frac{F'(t)}{2\alpha} = \sum_{j=1}^3(t-b_j)e^{\alpha(t-b_j)^2} + u_1^{-\alpha/\beta}
 \frac{\sum_{j=1}^3(t-b_j)e^{-\beta(t-b_j)^2}}{u_1}. \] 
 We also have that
@@ -861,7 +847,7 @@ Let $A=B=\{0,1,\ldots,m\}$, where $m\ge2$, and fix $\rho:= \frac{\alpha}{\beta}>
 For all sufficiently large $\beta$, the smooth relaxation $f_{\rho\beta,\beta}$ has a local minimizer $(\mathrm{id},t_\beta)$ with $t_\beta\to1/2$ as $\beta\to\infty$. However, $(\mathrm{id},1/2)$ is not
 a local minimizer of $d_H$.
 
-\noindent \textit{Step 1: (the minimizer of $d_H$).} We work on the component $Q=\mathrm{id}$. 
+\noindent \textit{Step 1: (the minimizer of $d_H$).} We work on the component $Q=\mathrm{id}$, and comsider $t\ge 0$. 
 
 $d_H(A+t, B)=t$, so the true minimizer is unique and it is $(\mathrm{id}, 0)$.
 
@@ -889,7 +875,7 @@ e^{-\beta t^2}\big(1+\text{tail}_{m+1,\beta}(c)\big),&i=m+1.
 where $|\text{tail}_{i,\beta}|\le C(K)\,e^{-\beta}$ on each compact set $K$. As $\beta\to \infty$, 
 \[e^{\beta t^2}u_i\to\begin{cases}1+c & 1\le i\le m\\
 1 &i=m+1
-\end{cases},\ \ e^{\beta t^2}\sum_{j}(i+t-j)e^{-\beta(i+t-j)} \to
+\end{cases},\ \ e^{\beta t^2}\sum_{j}(i+t-j)e^{-\beta(i+t-j)^2} \to
 % \frac{te^{-\beta t^2}+(t-1)e^{-\beta(t-1)^2}}{e^{-\beta t^2}}
 \begin{cases}
      \frac{1}{2}-\frac{c}{2} &1\le i\le m\\
@@ -906,7 +892,7 @@ Therefore,
 \end{align*}
 
 We now fosuc on the numerator. Since
-$\displaystyle \min_{c>1}\frac{(1+c)^{\rho+1}}{c-1} = \frac{2^\rho(\rho+1)^{\rho+1}}{\rho^\rho} < m,$ there exists $c_-, c_+$ s.t.
+$\displaystyle \min_{c>1}\frac{(1+c)^{\rho+1}}{c-1} = \frac{2^\rho(\rho+1)^{\rho+1}}{\rho^\rho} < m,$ there exists $1< c_- < c_+$ s.t.
 \[(1+c_-)^{\rho+1}<m(c_--1),\ \ (1+c_+)^{\rho+1}>m(c_+-1),\]
 which implies 
 \[\frac{\D f_{\rho\beta,\beta}}{\D t} \Bigg|_{t=\frac12+\frac{\log c_-}{2\beta}}<0,\ \ \frac{\D f_{\rho\beta,\beta}}{\D t} \Bigg|_{t=\frac12+\frac{\log c_+}{2\beta}}>0. \]
