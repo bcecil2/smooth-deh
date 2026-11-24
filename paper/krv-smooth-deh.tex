@@ -249,11 +249,11 @@ finite. (We focus on the discrete set case in this paper.)
   sets using max's and min's over the finite sets.}
 \end{figure}
 
-The Euclidean Hausdorff (EH) Distance -- the focus of our study in
-this paper -- is what we get when we minimize the Hausdorff distance over
-all isometries. That is, given two sets $A$ and $B$, we minimize
-$H(QA+t,B)$ over all orthogonal matricies $Q$ and all translations
-$t$. This is illustrated in Figure~\ref{euclidean-hausdorff}.
+Using the Hausdorff distance as a metric on sets we can then speak of the distance between two sets. Under this notion of distance it is natural to call two sets $A,B$ equivalent if there exists an isometry $(Q,t)$, where $Q$ is an orthogonal matrix and $t$ is a translation vector, such that their hausdorff distance is zero. This is illustrated in Figure~\ref{euclidean-hausdorff}. Finding such an alignment of two sets can then be framed as an optimization problem on $O(n) \times \mathbb{R}^n$  Figure~\ref{discrete-EH} illustrates the case (and gives the objective function for) discrete sets. The objective function
+\[ H_{A,B}(Q,t) \equiv \max \left( \max_j ( \min_i ||Qa_i + t -
+b_j||), \max_i ( \min_j ||Qa_i + t - b_j||)\right) \]
+tends to generate both sharp peaks and troughs (think of $-|x|$ and $|x|$
+at the point $x=0$).
 
 \begin{figure}[htp!]
 \centering
@@ -265,12 +265,7 @@ $t$. This is illustrated in Figure~\ref{euclidean-hausdorff}.
   distance.}
 \end{figure}
 
-Figure~\ref{discrete-EH} illustrates the case (and gives the objective function for)
-discrete sets. The objective function
-\[ H_{A,B}(Q,t) \equiv \max \left( \max_j ( \min_i ||Qa_i + t -
-    b_j||), \max_i ( \min_j ||Qa_i + t - b_j||)\right) \]
-tends to generate both sharp peaks and troughs (think of $-|x|$ and $|x|$
-at the point $x=0$).
+
 \begin{figure}[htp!]
 \centering
 \includegraphics[width=0.75\textwidth]{discrete-EH.pdf} 
@@ -288,7 +283,7 @@ This nonsmoothness motivates the next section!
 Because, for sets $A$ and $B$ in $\R^n$,
 \[ EH(A,B) = \inf_{(Q,t)\in O(n)\times\R^n} H_{A,B}(Q,t)\] and, as we
 saw in the last section, this objective function can have complicated
-nonsmoothiness due to the $\max \max \min$ structure (see Figure~\ref{max-min} for a simple example), making
+nonsmoothness due to the $\max \max \min$ structure (see Figure~\ref{max-min} for a simple example), making
 numerical minimization more difficult, we are motivated to use smooth
 approximations to $\max$ and $\min$.
 
@@ -344,6 +339,10 @@ and (2) that we can escape the spurious local minima introduced by
 $f_{\alpha,\beta}(Q,t)$-- come from using this inequality.
 
 \subsubsection{Key Result: Consistency of Global Minimizers}
+\label{sec:compact-sublevels}
+The sub level sets $\{(Q,t) | f_{\alpha,\beta}((Q,t) \leq f(Q_0,t_0) \}$ are compact for any choice of $(Q_0,t_0)$. Boumal \cite{Boumal2023} Prop 6.31 shows that this is sufficient to guarantee good behavior when the Riemannian Trust Region (RTR) method is used to solve the smooth relaxation.
+
+\subsubsection{Key Result: Consistency of Global Minimizers}
 \label{sec:consistent-result}
 
 Due fairly directly to the uniform approximation of $H$ by
@@ -394,13 +393,7 @@ pick a new upper bound for $E$ every new $r$.
 \subsection{Computationally, It Works!}
 \label{sec:computational-success}
 
-The good news is that smoothing makes the numerics well behaved and
-things work well in 2 and 3 dimensions, whereas 4 (not so
-surprisingly) does not cooperate, possibly due to the fact that we
-lose homogenity with respect to sectional curvature. And, for full
-dimensional sets, sampling and matching behaves well, allowing us to
-use our discrete methods for continuous subset matching. The explanation
-of the details are given in Section~\ref{sec-computation}. 
+The good news is that smoothing makes the numerics well behaved and in dimensions 2 and 3 our experiments produce results even better than our theory suggests, when an exact isometry relates the sets our smooth relaxation converges to global minimizers of EH! However this a sharp dropoff in this behavior in dimension 4 (unsurprisingly). Motivated by how our algorithm might be used in practice we also experimentally study how it behaves when the point sets come from random samples of some underlying set. The evidence suggests that sampling and matching behaves well, allowing us to use our discrete methods for continuous subset matching. The explanation of the details are given in Section ~\ref{sec-computation}.   
 
 \subsection{Questions We Have not Answered}
 \label{sec:questions}
@@ -409,8 +402,31 @@ More work exists to understand (in detail) the relation between the
 geomtric regularity of our sets and performance of the matching based
 on the discrete representations we get by random sampling those sets.
 
+\newpage 
 
 \section{Preliminaries}
+
+\subsection{Previous Work}
+The Euclidean Hausdorff (EH) Distance was first introduced in \cite{memoli2008gromov} by Memoli as a special case of the Gromov-Hausdorff (GH) distance. The GH attempts to measure the distance between two abstract metric spaces $X,Y$ by considering the infimum over all isometric embeddings over all  metric spaces $Z$.
+
+The EH is then a very restricted version of this where $X,Y$ are compact sets in the plane, in which case the isometries are simply the Euclidean isometry group of classical geometry. That is, given two sets $A$ and $B$, we minimize the Hausdorff distance between $QA+t$ and $B$ over all orthogonal matricies $Q$ and all translations $t$. Although we do not make use of this fact here, it is interesting to note that when equipped with the EH distance the set of all compact subsets of the plane becomes a metric space in its own right, which was the original motivation for such definitions.
+
+Image comparison using the Hausdorff distance was first introduced in \cite{HuttenlocherKR1993}. A closely related problem to the one considered here is the so called "Point Registration Problem" \cite{huang2021}. The set up is as follows, let $A,B \in \mathbb{R}^{M \times 3},  \mathbb{R}^{N \times 3}$, which should be thought of as two point clouds with potentially different numbers of points. Then we seek to minimize
+
+\begin{align}\label{icp}
+	\argminn_{R \in SO(3),t \in \mathbb{R}^3} \sum_{k=1}^K ||x_k - (Ry_k + t)||^2_2
+\end{align}
+
+The key insight exploited by algorithms for solving \ref{icp} is the following: instead of solving the joint optimization iterate between solving two simpler problems. Suppose instead of treating the points as sets we knew a correspondence between the points i.e. $x_i$ needs to be aligned with $y_j$, then the problem admits an easy solution, conversely if we know an rotation translation pair, we can find a correspondence \cite{huang2021}. This leads to algorithms that trade off between the two. Our work generalizes this in several directions
+
+\begin{enumerate}
+	\item We replace the Euclidean norm with the much more difficult Hausdorff distance
+	\item We work with the full isometry group $O(n) \times \mathbb{R}^n$
+	\item Our algorithm solves the joint problem directly, which means we do not assume point correspondences as known.
+\end{enumerate}
+
+This deserves a few remarks. The Hausdorff distance is not smooth, so we introduce a relaxation. However as our experiments in Sec. \ref{sec:computation} show in the dimensions of practical interest we frequently obtain global minimizers of the non smooth objective. The generalization to the full isometry group is much more mild than it appears, indeed, the orthogonal group has two connected components each of which is a copy of $SO(n)$. With this background in mind we discuss the details of our results.
+
 \label{sec-prelim}
 \subsection{The Euclidean Hausdorff Distance}
 We consider the Euclidean Hausdorff distance on
@@ -423,7 +439,7 @@ as a manifold $$\mathcal M:=O(n)\times\mathbb R^n.$$
 
 The Hausdorff distance between the transformed set $QA+t$ and $B$ is
 \[ d_H(QA+t,B) = \max\left\{ \max_{1\le i\le M}\min_{1\le j\le N}\|Qa_i+t-b_j\|, \max_{1\le j\le N}\min_{1\le i\le M}\|Qa_i+t-b_j\| \right\}.\]
-Then the Euclidean Hausdorff distance is then defined by
+Then Euclidean Hausdorff distance is then defined by
 \begin{align*}
 		d_{EH}(A,B) &=\inf_{(Q,t)\in\mathcal M}d_H(QA+t,B).\\
 		&= \inf_{(Q,t) \in M} \max \left\{ \max_{1\le i \le M} \min_{1\le j \le N} ||Qa_i + t - b_i||, \max_{1\le j \le N} \min_{1\le i \le M} ||Qa_i + t - b_i ||\right \}
@@ -541,26 +557,6 @@ These facts motivate our perturbation arguments in Section 3.
 	% 	\item For some appropriate $x_0 = (Q_0, t_0) \in \mathcal{M}$ the sublevel set $\{x \in \mathcal{M} | f(x) \leq f(x_0)\}$ is compact.
 	% \end{enumerate}
 
-
-\subsection{Synopsis of the next section} 
-
-In the next section we study a two-parameter log-sum-exp approximation
-of $d_H(QA+t,B)^2$, establishing global consistency and examining the
-stability of local minima. Building on these results, we develop a
-Riemannian Trust Region (RTR) algorithm with random perturbations that
-turns the nonsmooth registration problem into a sequence of smooth
-optimization and neighborhood exploration steps. The method operates
-directly on point coordinates and requires no prescribed point
-correspondences, making it applicable to finite representations of
-geometric shapes. Numerical experiments demonstrate accurate recovery
-of rotations and translations in two and three dimensions. Additional
-experiments on a sampled planar region assess sensitivity to repeated
-sampling and sample size, showing small mean discrepancies and low
-Hausdorff residuals. These results demonstrate the practical value of
-the approach for low-dimensional point-set registration and support
-its use in comparing sampled shapes independently of their position
-and orientation.
-
 % \vspace{3mm}
 
 % The paper is organized as follows. Section 2 introduces the notation and the log-sum-exp approximation. Section 3 establishes the convergence and perturbation results with simple analytical examples. Section 4 presents the Riemannian Trust Region algorithm with random perturbations and reports numerical experiments on isometry recovery and the effects of sampling.
@@ -577,7 +573,7 @@ We first establish the existence of global minimizers of the smooth relaxations 
 
 \vspace{2mm}
 
-For fixed $\alpha,\beta>0$, we write $f=f_{\alpha,\beta}$. The following two lemmas establish boundedness from below and compactness of sublevel sets, which will lead to the convergence of the global minimizer.
+For fixed $\alpha,\beta>0$, we write $f=f_{\alpha,\beta}$. The following two lemmas establish boundedness from below and compactness of sublevel sets, which will lead to the convergence of global minimizers.
 
 \begin{lemma}\label{lowerbound} 
 $f(Q, t)$ is bounded from below.
@@ -1075,33 +1071,40 @@ This example highlights the interaction between the smoothing ratio and the geom
 \end{example}
 
 \section{Algorithm and Computational demonstration}
-\label{sec-computation}
+\label{sec:computation}
 
-Lemma \ref{compact-sublevel} establishes that the sublevel sets of the smooth relaxation $f_{\alpha,\beta}$ are compact for any $x_0$. Remarkably, Boumal \cite{Boumal2023} Prop 6.31 shows that this is sufficient for the sequence of iterates generated by the Riemannian Trust Region (RTR) method, with truncated Conjugate Gradient (tCG) to have at least one accumulation point, and that any such accumulation point is a critical point of $f_{\alpha,\beta}$. We refer the reader to chapter 6 \cite{Boumal2023} for an excellent coverage of both these algorithms and their convergence properties. 
+Lemma \ref{compact-sublevel} establishes that the sublevel sets of the smooth relaxation $f_{\alpha,\beta}$ are compact for any $x_0$. Remarkably, \cite{Boumal2023} Prop 6.31, shows that this is sufficient for the sequence of iterates generated by the Riemannian Trust Region (RTR) method, with truncated Conjugate Gradient (tCG) to have at least one accumulation point, and that any such accumulation point is a critical point of $f_{\alpha,\beta}$. We refer the reader to CH 6 of \cite{Boumal2023} for an excellent coverage of both these algorithms and their convergence properties. 
 
-We can combine these convergence guarantees with prop \ref{nearby-min} to justify a practical minded (and as we shall see surprisingly accurate) algorithm. Simply stated we run the RTR algorithm to generate a candidate critical point $x_0$ then we randomly sample a perturbations in the ball around $x_0$ and check to see if any of these produce a decrease in the function value, if they do we accept and rerun RTR hoping to converge to a better critical point. On the Euclidean factor sampling and perturbing is straightforward. For the orthogonal factor we retreat to the tangent space and use the matrix exponential to get a perturbation to our current orthogonal matrix.
+We can combine these convergence guarantees with prop \ref{nearby-min} to justify a practical minded (and as we shall see surprisingly accurate) algorithm. Simply put, run the RTR algorithm to generate a candidate critical point $x_0$, randomly sample a perturbations in a ball around $x_0$, and accept one that leads to a decrease in the function value. If we find such a point we rerun RTR hoping to converge to a better critical point. We terminate when we find a point that cannot be improved upon or when a maximum trial count has been met. 
+
+On the Euclidean factor sampling and perturbing is straightforward, sample a direction on the unit sphere and step by $r$ times that direction. For the orthogonal factor we retreat to the tangent space, where we can sample a direction in the same way as Euclidean space,  and then use the matrix exponential to get a perturbation back on the manifold.
 
 \begin{algorithm}
 \caption{RTR Optimization with Random Sampling Minima Escape}\label{alg:cap}
 \begin{algorithmic}
-\Procedure{approx-$d_{EH}$}{}
+\Procedure{approx$d_{EH}$}{}
 \Require 
 \Statex $A \in \mathbb{R}^{m,k}, B \in \mathbb{R}^{n,k}$ $\alpha,\beta \geq 0$
 \Statex SkewRadius  $\geq 0$,  EucRadius  $\geq 0$
 \Statex Samples $\geq 0$, Trials $\geq 1$
 \Statex $x_0 \in O(n) \times \mathbb{R}^n$
-\For{$j=i \cdots$ Trials}
-    \State $Q,t,c^* \gets \Call{RTR-OPT}{f_{\alpha,\beta},A,B,x_0}$ \Comment{Call Trust Region Subroutine to get a minimizer, $c^*$ is the objective evaluated at the minimizer.}
+\Statex AnyFound $\gets$   False
+\For{$j=1, \cdots$, Trials}
+    \State $Q,t,c^* \gets \Call{RTR-OPT}{f_{\alpha,\beta},A,B,x_0}$ \Comment{ $c^*$ is the objective evaluated at the minimizer.}
     \For{$i=1, \cdots, $ Samples}
-        \State $S \gets \Call{Sample-Skew}{\text{SkewRadius}}$ \Comment{Sample a ball at the origin of the tangent space}
-        \State $p \gets \Call{Sample-Ball}{\text{EucRadius}}$ \Comment{Sample a ball at the origin in euclidean space}
+        \State $S \gets \Call{Sample-Skew}{\text{SkewRadius}}$ 
+        \State $p \gets \Call{Sample-Ball}{\text{EucRadius}}$ 
         \State $\overline{Q} \gets Qe^S$
         \State $\overline{t} \gets t + p$
         \If{$f_{\alpha,\beta}(\overline{Q},\overline{t}) < c^*$}
             \State $x_0 \gets (\overline{Q}, \overline{t})$
+            \State AnyFound $\gets $ True
             \State \textbf{break}
         \EndIf
     \EndFor
+    \If {$\neg \text{AnyFound}$} \Comment{We did not improve so return}
+    	\State \Return $(Q,t)$ 
+    \EndIf
 \EndFor
 \EndProcedure
 \end{algorithmic}
@@ -1114,13 +1117,13 @@ We can combine these convergence guarantees with prop \ref{nearby-min} to justif
 In order to empirically evaluate this algorithm we conduct the following experiment. 
 \begin{enumerate}
     \item Sample $A \in \mathbb{R}^{n\times d}$ with normally distributed entries
-    \item Sample $Q$ according to the Haar measure on $SO(n)$
+    \item Sample $Q$ uniformly according to the Haar measure on $SO(n)$
     \item Sample $t$ with normally distributed entires
     \item Set $B = AQ + t$ and run approx$-d_{EH}$
 \end{enumerate}
 Given this set up we know the exact minimizer $(Q^*,t^*)$ and that $d_{EH}$ can obtain its global minimum of zero. We can repeat this process a fixed number of times and for a given $\epsilon > 0$ record how many times the solution to the relaxation $(Q,t)$ is within $\epsilon$ of the true solution as measured in the Frobenius norm. We can also record how many times we obtain $d_{EH} < \epsilon$.
 
-Remarkably in dimensions 2 and 3 our randomized algorithm consistently finds solutions to the relaxation that are in fact global solutions to $d_{EH}$ for this problem. We record the results in the following table. In all the experiements, $|A| = 50$ we run 1000 trials with $\epsilon = 10^{-6}$. For the sampling procedure we set SkewRadius$=5$ and EucRadius$=0.1$. We also found that centering $A$ at the origin is essential for obtaining good convergence results.
+Remarkably in dimensions 2 and 3 our randomized algorithm consistently finds solutions to the relaxation that are in fact global solutions to $d_{EH}$ for this problem. We record the results in the following table. In all the experiements, the number of points $n = 50$ and we run 1000 trials with $\epsilon = 10^{-6}$. For the sampling procedure we set SkewRadius$=5$ and EucRadius$=0.1$. We also found that centering $A$ at the origin is essential for obtaining good convergence results.
 
 \begin{table}[ht]
     \centering
@@ -1142,45 +1145,85 @@ Remarkably in dimensions 2 and 3 our randomized algorithm consistently finds sol
     \label{tab:approx_results}
 \end{table}
 
+Notice the sharp drop off in dimension 4. While a theoretical explanation of this phenomena is lacking some simple observations makes this feel unsurprising. In dimension two the orthogonal group is simply two copies of the circle, which is abelian and has constant positive curvature. It turns out that $SO(3)$ also has constant positive sectional curvature \cite{milnorgroupcurvatures}. However this phenomena stops in dimension 4 and the parameters also begin to grow (quadratically in the dimension) likely leading to our inability to find global minimizers of the unsmoothed objective.
+
+\newpage 
 
 \subsection{Sampling Effects}
 
 Our algorithm works on finite sets of points. Anyone interested in applying it to say, a surface, would have to sample it before running the algorithm. With this in mind it is natural to ask how the solution our algorithm produces depends on the sampling. We propose the following experiment to shine some light on this question.
+Take a black and white image and transform it into a set of points by thresholding, and normalizing to lie in the box $[-1,1]^2$.
+
+\begin{figure}[h]
+\includegraphics[scale=0.6]{samples.png}
+\caption{A grayscale image and two uniform samples from it.}
+\end{figure}
+ 
+
+With this data and sampling scheme we explore how robust our algorithm is to sampling effects with the following experiment.
 
 \begin{enumerate}
     \item Fix a rotation and translation $Q,t$
-    \item Take two samples $S_1,S_2$ with an equal number of points from the same underlying set $X$
-    \item produce $Q_1, t_1 = \text{approx}-d_{EH}(S_1, S_1Q + t)$ and $Q_2, t_2 = \text{approx}-d_{EH}(S_2, S_2Q + t)$
+    \item Take two samples $S_1,S_2$ with an equal number of points from the image.
+    \item produce $Q_1, t_1 = \text{approx}d_{EH}(S_1, S_1Q + t)$ and $Q_2, t_2 = \text{approx}d_{EH}(S_2, S_2Q + t)$
     \item measure $||Q_1 - Q_2||$ and $||t_1 - t_2||$ and the $d_{EH}$ for each solution
 \end{enumerate}
 
 If we repeat this process many times we can then look at the average of these quantities. It is also relevant to see how these averages scale as we increase the sizes of the underlying sample. Ideally, we would like the distance between the solutions to be small for each sample and we would also like the averages to stabilize as we increase the number of samples. 
 
-For this experiment we take an image of a filled in region in the plane, convert it to a set of points using thresholding and then uniformly sample these point see fig for an example
 
-\includegraphics[scale=0.5]{samples.png}
 
-We conducted this experiment with 50 trials of sample pairs and increased the size of the sample by 50 points each time from 100 up to 1000 sample points.
 
+We conducted this experiment with 50 trials of sample pairs and increased the size of the sample by 50 points each time from 100 up to 1000 sample points (only 5\% of the total number of points).
+
+\newpage 
+
+
+
+\begin{figure}[h]
 \includegraphics[scale=0.4]{sampling_size_sweep.png}
+\caption{Average difference in solutions when solving an isometry problem on two samples from the same underlying set.}
+\label{fig:sample-comp}
+\end{figure}
 
-We can see that the distances are small, but that the averages do not clearly stabilize as we increase the sample size. In a similar vein one can ask what happens if we take two samples and find their approximate distance without applying any translation. One would hope that as the sample size approaches the size of the underlying set we converge to the identity rotation and zero translation because eventually we are sampling the exact same set. The following graphs measure the deviation from these expected solutions
+From Fig. \ref{fig:sample-comp} we glean the following information
+
+\begin{enumerate}
+	\item The distance between solutions is small.
+	\item We do a better job discovering the optimal translation.
+	\item Even in this regime we sometimes recover exact minimizers in all 50 trials.
+	\item The averages do not clearly stabilize as the number of points grows.
+\end{enumerate}
+
+Point 4 is likely caused by the fact that the Hausdorff distance is controlled by outliers, i.e. some samples contain points along the boundary that are particularly challenging to align. We also note that at a sample size of 1000 we are only sampling 5\% of the total number of points, which is evidence that our algorithm is robust even when seriously undersampling the shape of interest.
 
 
+In a similar vein one can ask what happens if we take two samples and find their approximate distance without applying any translation. One would hope that as the sample size approaches the size of the underlying set we converge to the identity rotation and zero translation because eventually we are sampling the exact same set. Figure \ref{fig:align-samples} measures the deviation from these expected solutions
+
+\begin{figure}[h]
 \includegraphics[scale=0.5]{sampling-same-sets-more-points.png}
+\caption{Aligning two sets sampled from the same space.}
+\label{fig:align-samples}
+\end{figure}
 
-We note that the deviations are small and begin to approach zero as the sample size increases to 5,000 points which is roughly 20\% of the number of points in the underlying set. This suggests that we do not need to have an enormous sample in order to get a good estimate of the $d_{EH}$ of the sets under consideration.
+ Here we have increased the number of points up to 20\% of the total and we do not run multiple trials per experiment. Interestingly we do a better job of identifying the correct rotation and a worse job at identifying the translations in this setup, although both values remain small. This is likely because when the two sets are nearly identical we get much weaker gradients, making the space harder to search. 
+ 
+ Finally, given a set of points $X$ one can also apply a fixed rotation and translation $(Q,t)$ to get an isometric copy of $X$, call it $X'$. Then we can run the optimizer on a sample from $X$ and from $X'$. As the size of the samples grow, the solution should converge to $(Q,t)$. Fig \ref{fig:iso-align} shows the results of this convergence as the sample size grows to 5000 as in the previous experiment.
+ 
+\begin{figure}[h]
+	\includegraphics[scale=0.5]{sampling-rot-set-unrot-set.png}
+	\caption{Aligning samples from an isometric copy of a space with the original space.}
+	\label{fig:iso-align}
+\end{figure}
 
-\section{Notes on Previous Work}
-\label{sec:previous}
 
-Hausdorff-based image comparison was studied by Huttenlocher, Klanderman, and Rucklidge~\cite{HuttenlocherKR1993}. Computing this distance leads to a nonsmooth and generally nonconvex problem, since nearest-neighbor assignments and the points attaining the largest distance can change with the transformation.
-
-Smoothing methods replace nonsmooth objectives with differentiable approximations. They have been studied for structured convex problems~\cite{Nesterov2005}, nonconvex minimization~\cite{Chen2012}, and shape deformation and statistics~\cite{CharpiatFK2005}. For finite point sets, log-sum-exp approximations apply directly to the minimum and maximum operations defining the Hausdorff distance. The resulting objective can be optimized on $O(n)\times\R^n$ using Riemannian methods~\cite{Boumal2023}, with convergence and complexity guarantees available for gradient descent and trust-region methods under suitable assumptions~\cite{BoumalAC2019}.
-
-However, accurate approximation of function values does not ensure preservation of local minimizers. This distinction matters when a local solver is used to minimize the smooth objective. Related approaches combining smoothing and neighborhood exploration include smoothing direct-search methods~\cite{GarmanjaniV2013} and covering steps designed to strengthen local convergence guarantees~\cite{AudetBB2025}.
+The results are similar as in the previous experiment, errors remain small but noisy.
 
 
+     
+
+\section{Future Work}
+What do you mean, we solved the problem, thats it go home.
 
 
 
@@ -1241,12 +1284,34 @@ IMA Journal of Numerical Analysis \textbf{33} (2013), no.~3, 1008--1028.
 % \url{https://doi.org/10.1093/imanum/drs027}.
 
 
+\bibitem{huang2021}
+X. Huang, G. Mei, J. Zhang, and R. Abbas,
+\textit{A comprehensive survey on point cloud registration},
+arXiv preprint arXiv:2103.02690, 2021.
+\url{https://doi.org/10.48550/arXiv.2103.02690}.
+
 \bibitem{HuttenlocherKR1993}
 D.~P. Huttenlocher, G.~A. Klanderman, and W.~J. Rucklidge,
 \emph{Comparing images using the Hausdorff distance},
 IEEE Transactions on Pattern Analysis and Machine Intelligence
 \textbf{15} (1993), no.~9, 850--863.
 % \url{https://doi.org/10.1109/34.232073}.
+
+
+\bibitem{memoli2008gromov}
+F. Mémoli,
+``Gromov-Hausdorff Distances in Euclidean Spaces,''
+in \textit{2008 IEEE Computer Society Conference on Computer
+	Vision and Pattern Recognition Workshops},
+IEEE, 2008, pp. 1--8.
+doi: 10.1109/CVPRW.2008.4563074.
+
+\bibitem{milnorgroupcurvatures}
+J. Milnor,
+``Curvatures of left invariant metrics on Lie groups,''
+\textit{Advances in Mathematics},
+vol. 21, no. 3, pp. 293--329, 1976.
+doi: 10.1016/S0001-8708(76)80002-3.
 
 
 \bibitem{Nesterov2005}
