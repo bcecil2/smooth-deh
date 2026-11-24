@@ -61,25 +61,26 @@
 \maketitle
 
 \begin{abstract}
-  We study a two-parameter smooth approximation of the Euclidean
-  Hausdorff distance between finite point sets and establish
-  consistency of the smooth approximation's global minimizers. An
-  explicit example shows that smoothing can introduce spurious local
-  minima not shared by the Euclidean-Hausdorff distance, but we also
-  establish that the diameter of the basins of attraction for these
-  spurious local minima shrinks to zero as the approximation parameter
-  is increased, implying that we can escape these spurious minima
-  numerically. 
-  
-  These results motivate a Riemannian Trust Region
-  algorithm with random perturbations. In exact-isometry experiments,
-  the algorithm recovers both rotation and translation within a
-  tolerance of $10^{-6}$ in $96.2\%$ and $83.8\%$ of trials in
-  dimensions 2 and 3. Sampling experiments on a planar region provide
-  empirical evidence of sampling stability and support the method's
-  potential for geometric registration without prescribed point
-  correspondences.
+	We study a two-parameter smooth approximation of the Euclidean
+	Hausdorff distance between finite point sets and establish
+	consistency of the smooth approximation's global minimizers. An
+	explicit example shows that smoothing can introduce spurious local
+	minima not shared by the Euclidean-Hausdorff distance, but we also
+	establish that the diameter of the basins of attraction for these
+	spurious local minima shrinks to zero as the approximation parameter
+	is increased, implying that we can escape these spurious minima
+	numerically. 
+	
+	These results motivate a Riemannian Trust Region
+	algorithm with random perturbations. In exact-isometry experiments,
+	the algorithm recovers both rotation and translation within a
+	tolerance of $10^{-6}$ in $96.2\%$ and $83.8\%$ of trials in
+	dimensions 2 and 3. Sampling experiments on a planar region provide
+	empirical evidence of sampling stability and support the method's
+	potential for geometric registration without prescribed point
+	correspondences.
 \end{abstract}
+
 
 \tableofcontents
 
@@ -329,24 +330,24 @@ on the discrete representations we get by random sampling those sets.
 
 \section{Preliminaries}
 \label{sec-prelim}
-\subsection{The Euclidean Hausdorff Distance}
-We consider the Euclidean Hausdorff distance on
-sets $$A=\{a_1,\ldots,a_M\},\ \ B=\{b_1,\ldots,b_N\},$$ which are
-finite subsets of $\R^n$. Every Euclidean isometry, as a rigid motion,
-has the form $a\mapsto Qa+t$, where $Q\in O(n)$ is the possible
-rotation or reflection and $t\in\mathbb R^n$ is the
-transformation. Thus we can identify the space of Euclidean isometries
-as a manifold $$\mathcal M:=O(n)\times\mathbb R^n.$$
+% \subsection{The Euclidean Hausdorff Distance}
+% We consider the Euclidean Hausdorff distance on
+% sets $$A=\{a_1,\ldots,a_M\},\ \ B=\{b_1,\ldots,b_N\},$$ which are
+% finite subsets of $\R^n$. Every Euclidean isometry, as a rigid motion,
+% has the form $a\mapsto Qa+t$, where $Q\in O(n)$ is the possible
+% rotation or reflection and $t\in\mathbb R^n$ is the
+% transformation. Thus we can identify the space of Euclidean isometries
+% as a manifold $$\mathcal M:=O(n)\times\mathbb R^n.$$
 
-The Hausdorff distance between the transformed set $QA+t$ and $B$ is
-\[ d_H(QA+t,B) = \max\left\{ \max_{1\le i\le M}\min_{1\le j\le N}\|Qa_i+t-b_j\|, \max_{1\le j\le N}\min_{1\le i\le M}\|Qa_i+t-b_j\| \right\}.\]
-Then the Euclidean Hausdorff distance is then defined by
-\begin{align*}
-		d_{EH}(A,B) &=\inf_{(Q,t)\in\mathcal \mathcal{M}}d_H(QA+t,B).\\
-		&= \inf_{(Q,t) \in \mathcal{M}} \max \left\{ \max_{1\le i \le M} \min_{1\le j \le N} ||Qa_i + t - b_j||, \max_{1\le j \le N} \min_{1\le i \le M} ||Qa_i + t - b_j ||\right \}
-	\end{align*}
+% The Hausdorff distance between the transformed set $QA+t$ and $B$ is
+% \[ d_H(QA+t,B) = \max\left\{ \max_{1\le i\le M}\min_{1\le j\le N}\|Qa_i+t-b_j\|, \max_{1\le j\le N}\min_{1\le i\le M}\|Qa_i+t-b_j\| \right\}.\]
+% Then the Euclidean Hausdorff distance is then defined by
+% \begin{align*}
+% 		d_{EH}(A,B) &=\inf_{(Q,t)\in\mathcal \mathcal{M}}d_H(QA+t,B).\\
+% 		&= \inf_{(Q,t) \in \mathcal{M}} \max \left\{ \max_{1\le i \le M} \min_{1\le j \le N} ||Qa_i + t - b_j||, \max_{1\le j \le N} \min_{1\le i \le M} ||Qa_i + t - b_j ||\right \}
+% 	\end{align*}
 
-Throughout the paper, the sets $A$ and $B$ are fixed. Since we are interested in optimization over $\mathcal{M}$. For $(Q,t)\in\mathcal M$, write
+Throughout the paper, the finite sets $A$ and $B$ are fixed as we are interested in optimization over $\mathcal{M}$. Based on the introduction, for $(Q,t)\in\mathcal M$, writing
 \[D_{ij}(Q,t)=\|Qa_i+t-b_j\|^2.\]
 To emphasis the variables $(Q,t)$, we then denote
 \[H(Q,t) = \max\left\{
@@ -355,26 +356,18 @@ Thus, minimizing $H(Q,t)=d_H(QA+t,B)^2$ over $\mathcal M$ is an optimization pro
 
 \vspace{2mm}
 
-\subsection{Log-Sum-Exp Approximation}
-For $\gamma>0$ and $z=(z_1,\ldots,z_d)\in\R^d$, define
-\[\operatorname{LSE}_{\gamma}(z)=\frac{1}{\gamma}\log\left(\sum_{k=1}^d e^{\gamma z_k}\right).\]
-The inequality $e^{\gamma\max_k z_k}
-\le
-\sum_{k=1}^d e^{\gamma z_k}\le d\, e^{\gamma\max_k z_k}$
-gives
+\subsection{The Two-Parameter Smooth Relaxation}
+We now apply the log-sum-exp approximation introduced in the Introduction to $H(Q,t)$.
+Recall that, for $\gamma>0$ and $z\in\mathbb R^n$,
 \begin{equation}\label{eq:lse-max-bound}
-\max_k z_k \le \mathrm{LSE}_{\gamma}(z) \le \max_k z_k+\frac{\log d}{\gamma}.
+\max_k z_k \le \mathrm{LSE}_{\gamma}(z) \le \max_k z_k+\frac{\log d}{\gamma},
 \end{equation}
-Applying this estimate to $-z$ yields the approximation for $\min$:
+and consequently,
 \begin{equation}\label{eq:lse-min-bound}
 \min_k z_k - \frac{\log d}{\gamma} \le -\mathrm{LSE}_{\gamma}(-z) \le \min_k z_k.
 \end{equation}
-In particular, these approximations converge pointwise to the $\max$ and $\min$ as $\gamma\to\infty$.
-
-\vspace{2mm}
-
-Let $\alpha,\beta>0$. We use $\beta$ for the inner min and
-$\alpha$ for the outer max. Denoting
+We use $\beta$ for the inner minima and
+$\alpha$ for the outer maximum. Denoting
 \[u_i(Q,t)=\sum_{j=1}^N e^{-\beta D_{ij}(Q,t)},\ \ v_j(Q,t)=\sum_{i=1}^M e^{-\beta D_{ij}(Q,t)}\]
 Then
 \[\min_j D_{ij} \sim -\frac{1}{\beta}\log u_i,\ \ \min_{i} D_{ij} \sim -\frac{1}{\beta}\log v_j.\]
@@ -403,11 +396,11 @@ To move along a tangent direction while preserving orthogonality, we employ the 
 i.e. $Qe^{\Omega}\in O(n)$.
 
 Moreover, the curve $s\mapsto Qe^{s\Omega}$ is the geodesic starting from $Q$ with the initial velocity $Q\Omega$. 
-% \[\frac{\D}{\D s} \Bigg|_{s=0} Qe^{s\Omega} = Q\Omega.\]
+
 Hence the exponential map on $\mathcal{M}$ is
 \[ \mathrm{exp}_{(Q,t)}(Q\Omega,v) =
 (Qe^\Omega,t+v). \]
-These facts motivate our perturbation arguments in Section 3.
+These facts motivate our perturbation arguments in Section \ref{sec-proofs}.
 
 
 \subsection{Synopsis of the next section} 
@@ -433,68 +426,17 @@ and orientation.
 
 \section{Convergence and Stability}
 \label{sec-proofs}
+We first establish the boundedness and compactness properties of the smooth relaxation. These are motivated by Boumal's work \cite[Proposition 6.31]{Boumal2023} and ensure the existence of global minimizers. 
 
-We first establish the existence of global minimizers of the smooth relaxations and their consistency as the smoothing parameters tend to infinity. We then turn to critical points and prove a perturbation result for those separated from the local minimizers of $H(Q,t):=d_H(QA+t, B)^2$.
+\begin{lemma}\label{compact-sublevel} For fixed $\alpha,\beta>0$, we write $f=f_{\alpha,\beta}$. Then
+\begin{itemize}
+    \item[(1)] $f(Q, t)$ is bounded from below.
+    \item[(2)] The sublevel set $\{x\in M: f(x)\le f(x_0)\}$ is compact for all initial value $x_0$.
+\end{itemize}
+\end{lemma}
+For the coherence of the argument in this section, please find the full details of its proof in Appendix~\ref{app:compact-sublevel}. 
 
 \vspace{2mm}
-
-For fixed $\alpha,\beta>0$, we write $f=f_{\alpha,\beta}$. The following two lemmas establish boundedness from below and compactness of sublevel sets, which will lead to the convergence of the global minimizer.
-
-\begin{lemma}\label{lowerbound} 
-$f(Q, t)$ is bounded from below.
-\end{lemma}
-
-\begin{proof}
-Consider $f$ as a function of $D_{kl}$. For every $k=1,\ldots,M,$ and $l=1, \ldots, N$,
-\begin{align*}
- \frac{\D f}{\D D_{kl}} &= \frac{1}{\sum_i u_i^{-\alpha/\beta} + \sum_j v_j ^{-\alpha/\beta}}\left( u_k^{-{\alpha}/{\beta}-1} \, e^{-\beta D_{kl}} +  v_l^{-{\alpha}/{\beta}-1} \, e^{-\beta D_{kl}} \right)>0,
-\end{align*}
-
-i.e. $f$ is increasing in each entry $D_{kl}$, thus
-\[f(D_{11},D_{12},\ldots, D_{MN})\ge f(0,0,\ldots, 0)=\frac{1}{\alpha}\log \left(MN^{-\alpha/\beta} + NM^{-\alpha/\beta}\right). \]
-
-\end{proof}
-
-\vspace{3mm}
-
-
-\begin{lemma}\label{compact-sublevel} The sublevelset $\{x\in M: f(x)\le f(x_0)\}$ is compact for all the initial value $x_0$.
-\end{lemma}
-
-\begin{proof}
-We just need to show that $f$ is coercive. Since $Q\in O(n)$ is bounded, $\|x\|\to \infty$ implies $|t| \to \infty$. Consequently, we will show $f(Q,t)\to \infty$ as $|t|\to \infty$.
-
-\vspace{2mm}
-
-\noindent\textbf{Step 1:} By the proof of \Cref{lowerbound} above, denote $c_{kl}=\frac{\D f}{\D D_{kl}}$, and note that
-\begin{align*}\sum_{k,l}c_{kl} &= \sum_{k,l} \frac{1}{\sum_i u_i^{-\alpha/\beta} + \sum_j v_j ^{-\alpha/\beta}}\left( u_k^{-{\alpha}/{\beta}-1} \, e^{-\beta D_{kl}} +  v_l^{-{\alpha}/{\beta}-1} \, e^{-\beta D_{kl}} \right)\\[1.5mm]
-&= \frac{1}{\sum_i u_i^{-\alpha/\beta} + \sum_j v_j ^{-\alpha/\beta}}\left(\sum_k u_k^{-{\alpha}/{\beta}-1} \sum_l e^{-\beta D_{kl}} +  \sum_l v_l^{-{\alpha}/{\beta}-1} \sum_k e^{-\beta D_{kl}} \right)\\[1.5mm]
-&= \frac{1}{\sum_i u_i^{-\alpha/\beta} + \sum_j v_j ^{-\alpha/\beta}}\left(\sum_k u_k^{-{\alpha}/{\beta}-1} \,u_k +  \sum_l v_l^{-{\alpha}/\beta-1}\, v_l \right)\\[1.5mm]
-&= 1.
-\end{align*}
-Thus, we obtain 
-\begin{equation}\label{eq:dfdt}
-    \frac{\partial f}{\partial t}  = \sum_{k,l} \frac{\D f}{\D D_{kl}} \,\frac{\partial D_{kl}}{\partial t}= \sum_{k,l} c_{kl}\,2(Qa_k+t-b_l) =2t + 2\sum_{k,l} c_{kl}(Qa_k-b_l),
-\end{equation}
-Therefore, with $C:=\displaystyle  2\big( \max_k \|a_k\| + \max_l \|b_l\| \big)$, we have 
-\begin{equation}\label{eq}\left\|\frac{\partial f}{\partial t}-2t\right\|\le C,\ \ \forall\, t\in \R^n.\end{equation}
-
-\medskip
-\noindent \textbf{Step 2: } For every $t$, consider the straight path $0\to r\mathbf{t}=t$, where $\mathbf{t}$ has unit length and the same direction as $t$. Then for any fixed $Q$,
-\begin{align*}
-    f(Q,t) - f(Q,0) &= f(Q, r\mathbf{t}) - f(Q,0)\\[1.5mm]
-    &=\int_0^r \left\langle\frac{\partial f}{\partial t} (Q,s\mathbf{t}),\,\mathbf{t}\right\rangle\, ds\\[1.5mm]
-    &\ge \int_0^r \langle2s\mathbf{t},\mathbf{t}\rangle -C\,ds\\[1.5mm]
-    &=r^2 -Cr,
-\end{align*}
-the third inequality here is because, by \eqref{eq}, for any unit vector, in particular $\mathbf{t}$, 
-\[-C\le \left\langle \frac{\partial f}{\partial t} - 2s\mathbf{t},\mathbf{t}\right\rangle\le C\ \ \Longrightarrow\ \ -C+\langle2s\mathbf{t},\mathbf{t}\rangle\le \left\langle \frac{\partial f}{\partial t},\mathbf{t}\right\rangle\le C+\langle2s\mathbf{t},\mathbf{t}\rangle .\]
-By \Cref{lowerbound}, it follows that
-\[f(Q,t)\ge \frac{1}{\alpha} \log \left(MN^{-\alpha/\beta} + NM^{-\alpha/\beta}\right) +\|t\|^2-2C\|t\|,\]
-which shows that $f(Q,t)\to+\infty$ as $\|t\|\to\infty$, uniformly in $Q\in O(n)$. The coercivity is proved.
-
-\end{proof}
-
 
 We now show the global behavior as $\alpha,\beta\to\infty$. The key observation is that the approximation error can be bounded uniformly over $\mathcal M$. 
 \begin{theorem}\label{thm}
@@ -532,7 +474,7 @@ i.e.\[|f_k(x)-H(x)|\le \epsilon_k,\ \ \forall\, x\in \mathcal{M}.\]
 \vspace{2mm}
 
 \noindent\textbf{Step 2: (passing the limit).} 
-By \Cref{lowerbound} and \Cref{compact-sublevel}, each $f_k$ has global minimum. 
+By Lemma \ref{compact-sublevel}, each $f_k$ has global minimum. 
 
 For any fixed $\alpha, \beta$, by \textit{Step 1}, $H$ is also bounded from. And for any $c\in\R$,
 \[\{x:H(x)\le c\} \subset \left\{x:f_{\alpha,\beta}(x)\le c+\frac{\log(M+N)}{\alpha}\right\},\]
@@ -565,7 +507,7 @@ RHS is compact. So the whole sequence $\{x_k\}$ has convergent subsequence.
 
 \vspace{2mm}
 
-Now for every convergent subsequence $\{x_{k_j}\}\subset \{x_k\}$, denote 
+Now for every convergent subsequence $\{x_{k_j}\}\subset \{x_k\}$, denoting 
 \[x_{k_j} \xrightarrow{j\to\infty}\bar{x},\]
 then $H(\bar{x}) = \lim_{j\to \infty} H(x_{k_j}) = \min H,$ i.e. $\bar x$ is a minimizer.
     
@@ -573,12 +515,10 @@ then $H(\bar{x}) = \lim_{j\to \infty} H(x_{k_j}) = \min H,$ i.e. $\bar x$ is a m
 
 
 A local optimization method generally provides only an approximate critical point. However, as \Cref{example-fail} shows, local minimizers of the smooth relaxations need not approach
-local minimizers of $d_H(QA+t, B)^2$. Denoting the error bound by
+local minimizers of $d_H(QA+t, B)^2$. Recall that we have denoted the error bound by
 \begin{equation}\label{errorbound}
     E:=\max \left\{\dfrac{\log \max\{M,N\}}{\beta}, \dfrac{\log(M+N)}{\alpha}\right\}.
 \end{equation}
-For convenience, we also introduce the following metric $d_1$ on $\mathcal{M}$ defined by 
-\[d_1\big((Q,t), (P,s)\big) = \|Q-P\|_F + \|t-s\|.\]
 
 We therefore examine whether the critical points separated from the true mimimizers admit nearby decreasing perturbations as follows.
 \begin{proposition}[version 1]\label{nearby-min}
@@ -587,9 +527,13 @@ We therefore examine whether the critical points separated from the true mimimiz
 \end{proposition}
 
 \begin{proof}
-\textit{Step 1: (compactness).}
-We write $f:=f_{\alpha,\beta}$ unambiguously here. Since $x=(Q,t)$ is a critical point of $f$, we have $\frac{\partial f}{\partial t}=0$. \eqref{eq:dfdt} gives
-\[t = \sum_{k,l} c_{kl} (b_l - Q a_k).\]
+\textbf{Step 1: (compactness).}
+We write $f:=f_{\alpha,\beta}$ unambiguously here. Since $x=(Q,t)$ is a critical point of $f$, we have $\frac{\partial f}{\partial t}=0$. As shown in Appendix~\ref{app:compact-sublevel},
+\[\nabla_t f_{\alpha,\beta}(Q,t)
+=2t+2\sum_{k,l}c_{kl}(Qa_k-b_l), \ \ 
+c_{kl}\ge 0, \ \  \sum_{k,l}c_{kl}=1.\]
+Thus, at any critical point $x=(Q,t)$,
+\[t=\sum_{k,l}c_{kl}(b_l-Qa_k).\]
 Recall that $0\le c_{kl}\le 1$ and $\sum_{k,l} c_{kl} = 1$. Consequently,
 \[\|t\|\le \max_i\|a_i\|+\max_j\|b_j\|.\]
 Since $O(n)$ is compact, all critical points of $f$ lie in a common compact subset $K\subset\mathcal M$.
@@ -605,7 +549,7 @@ by the continuity at $x$, there is a smaller open neighborhood $V_x\subset U_x$ 
     \ \ \forall\,z\in V_x.\]
 
 \medskip
-\noindent\textit{Step 2: (a uniform selection).} The family $\{V_x\}_{x\in K_\epsilon}$ is an open cover of $K_\epsilon$. By compactness, it has a finite subcover:
+\noindent\textbf{Step 2: (a uniform selection).} The family $\{V_x\}_{x\in K_\epsilon}$ is an open cover of $K_\epsilon$. By compactness, it has a finite subcover:
 \[K_\epsilon \subset \bigcup_{i=1}^{m} V_{x_i}.\]
 Writing $\delta_i := \delta_{x_i}$, choose
 \[\delta:=\min_{1\le i\le m}\delta_i>0\  \text{ and }\   E_0:=\frac{2\delta}{3},\]
@@ -624,122 +568,17 @@ i.e. $y_{x_i}$ is an admissible perturbation of $z$.
 
 \vspace{2mm}
 
-Using the subanalytic version of the {\L}ojasiewicz inequality, we can then provide an explicit and uniform choice of the perturbation radius $r$ in \Cref{nearby-min}.
-
+For convenience, we introduce the following auxiliary metric
+\[d_1\big((Q,t), (P,s)\big) = \|Q-P\|_F + \|t-s\|\]
+on $\mathcal{M}$. The following proposition strengthens \Cref{nearby-min} by specifying a perturbation radius that tends to 0 with the approximation error. 
 \begin{proposition}[version 2]\label{nearby-min-new}
     Let $\mathcal{Z}$  be the set of local minimizers of $d_H(QA+t,B)^2$.  For arbitrary fixed $\epsilon>0$, there exists $E_0 = E_0(A,B,\epsilon) >0 $ s.t. whenever $E<E_0$,  for every critical point $x$ of $f_{\alpha,\beta}$ that satisfies $\mathrm{dist}(x,\mathcal{Z})>\epsilon$, we can find a point $y\in\mathcal{M}$ with
     \[d_1(x,y)\le \frac{1}{\log(1/E)},\ \ f_{\alpha,\beta}(y) \le f_{\alpha,\beta}(x) -E.\]
 \end{proposition}
 
-\vspace{2.5mm}
+The proof uses a subanalytic \L ojasiewicz inequality to bound the descent from below by a power of the radius. A logarithmic radius then makes this descent dominate the approximation error without requiring knowledge of the power. The full proof is given in Appendix~\ref{app:explicit-r}.
 
-To set the stage for the proof, we list several technical tools from subanalyticity.
-
-\begin{definition}[subanalyticity \cite{BolteDL2006}]\label{def:subanalytic}
-\noindent (1) A subset $A$ of $\R^n$ is called \textit{semianalytic} if each point of $\R^n$ admits a neighborhood $V$ for which $A\cap V$ assumes the following
-form: \[ \bigcup_{i=1}^p \bigcap_{j=1}^q \{x\in V: f_{ij}(x) =0,\ g_{ij}(x)>0\},\]
-where the functions $f_{ij},\, g_{ij}: V \to \R$ are real-analytic for all $1 \le  i \le p,\ 1 \le j \le q$.
-
-\noindent (2) The set $A$ is called \textit{subanalytic} if each point of $\R^n$ admits a neighborhood $V$ such that
-\[A \cap V = \{x\in \R^n: \exists\, y\in \R^m,\ (x,y)\in B\},\]
-where $B$ is a bounded semianalytic subset of $\R^n\times \R^m$ for some $m\ge 1$.
-
-\noindent (3)  Given $n \in \N_+$, a function $f:\R^n \to \R\cup \{\pm \infty\}$ is called \textit{subanalytic} if its graph is a subanalytic subset of $\R^n \times \R$.
-\end{definition}
-\begin{lemma}\cite[Corollary 1.3.8]{Tamm1981}\label{lemma:subana-func}
- For any finite set $\{f_j\}_{j=1}^p$ of subanalytic functions, $\max_{j} f_j$ and $\min_j f_j$ are also subanalytic. 
-\end{lemma}
-
-\begin{lemma}[\L ojasiewicz factorization lemma \cite{BolteDL2006}]\label{L ojasiewicz}
-  Let $K$ be a compact set and $f,g: K \to \R$ two continuous subanalytic functions. If $f^{-1}(0) \subset g^{-1}(0)$, then there exist $c>0$ and a positive integer $p$ such that $|g(x)|^p\le c|f(x)|$ for all $x \in  K$.
-\end{lemma}
-
-\vspace{2.5mm}
-
-Now we are at the position to prove our perturbation result.
-\begin{proof}[Proof of Proposition \ref{nearby-min-new}]
-\textbf{Step 1: (compactness).}
-We write $f:=f_{\alpha,\beta}$ and $H(Q,t) := d_H(QA+t, B)^2$ unambiguously throughout the proof. Since $x=(Q,t)$ is a critical point of $f$, we have $\frac{\partial f}{\partial t}=0$. \eqref{eq:dfdt} gives
-\[t = \sum_{k,l} c_{kl} (b_l - Q a_k).\]
-Recall that $0\le c_{kl}\le 1$ and $\sum_{k,l} c_{kl} = 1$. Consequently,
-\[\|t\|\le \max_i\|a_i\|+\max_j\|b_j\|.\]
-Since $O(n)$ is compact, all critical points of $f$ lie in a common compact subset $K\subset\mathcal M$.
-
-Let 
-\[K_\epsilon :=\{x\in K:\mathrm{dist}(x,\mathcal Z)\ge\epsilon\},\]
-which is also compact. WLOG, we assume that $K_\epsilon \ne \emptyset$. 
-
-By the compactness and the equivalence of the norms, $K_\epsilon$ has a finite open cover with respect to $d_1$:
-\[K_\epsilon \subset \bigcup_{i=1}^m B\left(x_i, \frac{\epsilon}{2}\right),\ \ x_i\in K_\epsilon.\]
-
-Let \[\mathcal{C} = \bigcup_{i=1}^m \overline{B}\left(x_i, \frac{\epsilon}{2}\right),\]
-then $\mathcal{C}$ is also compact and contains $K_\epsilon$. Moreover, if $x \in \mathcal{C}$, then
-\[\mathrm{dist}(x, \mathcal{Z}) \ge \epsilon - \frac{\epsilon}{2} = \frac{\epsilon}{2},\]
-which implies $\mathcal{C} \cap \mathcal{Z} = \emptyset.$
-
-\medskip
-\noindent \textbf{Step 2: (subanalyticity).} 
-We first claim that $\mathcal{C}$ is subanalytic as in \Cref{def:subanalytic}.
-
-Indeed, each metric ball $B(x_i, \frac{\epsilon}{2})$ is defined by finitely
-many real analytic inequalities.
-Precisely, $\|Q-Q_i\|_F + \|t-t_i\| \le \frac{\epsilon}{2}$ can be equivalently rewritten as
-\begin{align*}
-\frac{\epsilon^2}{4} - \|Q-Q_i\|_F^2 - \|t-t_i\|^2 &\ge 0,\\[1mm]
-\left(\frac{\epsilon^2}{4}- \|Q-Q_i\|_F^2 -\|t-t_i\|^2\right)^2 &\ge 4\|Q-Q_i\|_F^2 \, \|t-t_i\|^2,
-\end{align*}
-simultaneously, where $\|\cdot\|_F^2$ and $\|\cdot\|^2$ are all polynomials.
-
-\vspace{2mm}
-
-We define a continuous function $\phi: \mathcal{C}\times[0,1]\to \R$ as
-\begin{equation}\phi(x,r):=H(Q,t) - \min_{\substack{\Omega^T = -\Omega \\ \|\Omega\|_F + \|v\| \le 1}} H(Q e^{r\Omega}, t+rv),
-\end{equation}
-which is motivated by \eqref{eq:tan-space} and records the difference of $H$ after possible perturbation.
-
-The function $\phi$ is subanalytic by \Cref{lemma:subana-func} as follows. $H$ is a finite maximum of finite minima of polynomials. Regarding the second term, matrix exponential is restricted to a compact set, and the minimization is taken over a fixed compact subanalytic set \cite{Tamm1981}. Moreover, taking $(\Omega,v)=(0,0)$ shows that $\phi\ge0$ and $\phi(x,0)=0$. 
-
-\vspace{2mm}
-
-Arbitrarily fix $x=(Q,t)\in\mathcal{C}$ and $r\in(0,1]$. The perturbation
-\begin{align*}
- \{(\Omega,v) :\Omega^\top\! =\! -\Omega,\,\|\Omega\|_F + \|v\|\le 1\} &\to \mathcal{M}\\(\Omega,v) &\mapsto (Qe^{r\Omega},t+rv)
-\end{align*} has full rank at $(\Omega, v) = (0,0)$.
-% Then its Jocobian at $(\Omega,v)=(0,0)$ is 
-% \[JF_{x,r}(0,0) = \begin{bmatrix} rI_{n(n-1)/2} & \\ \ &rI_n \end{bmatrix},\]
-% which is invertible. 
-The Inverse Function Theorem tells that its image contains an open neighborhood of $x$ in $\mathcal M$. 
-
-Since $x\notin\mathcal Z$, this neighborhood contains a point $y$ with $H(y) < H(x)$, who is therefore an admissible perturbation. By the arbitrary of $x$ and $r$, we have that \[\phi(x,r)>0,\ \ \forall\,(x,r)\in \mathcal{C}\times (0,1].\]
-In particular, $\phi(x,r)=0$ implies $r=0.$
-
-\medskip
-\noindent \textbf{Step 3: (select perturbation radius).} Applying the \L ojasiewicz inequality as \Cref{L ojasiewicz} to $\phi(x,r)$ and $r$ on $\mathcal{C}\times[0,1]$, we obtain constants $c,p>0$ depending only on $A,B,\epsilon$, s.t.
-\[ \phi(x,r)\ge c\,r^p.\]
-Since we do not know the exact value of $p$, we introduce $\log$ then, whose any $p$-th power grows slower than linear function. Therefore, let
-\begin{equation}
-r=\frac{1}{\log(1/E)}.
-\end{equation}
-Since \[\frac{\phi(x,r)}{E}\ge \frac{c}{ E\,\left(\log(1/E)\right)^p} \to\infty,\ \ \text{as }E\downarrow0,\]
-there exists $E_0 \in (0,1/e)$ s.t. when $E<E_0$, \[\phi(x,r) > 3E.\]
-
-Let $x \in K_\epsilon \subset \mathcal{C}$ be a critical point of $f$. Choose $(\Omega,v)$ attaining the minimum in $\phi(x,r)$, and define $y=(Qe^{r\Omega},t+rv)$. The approximation bound yields
-\[f(y)-f(x) \le H(y) - H(x) + 2E = -\phi(x,r) + 2E \le-E.\]
-
-
-Finally, 
-\begin{align*}
-d_1(x,y) &=\|Qe^{r\Omega}-Q\|_F+r\|v\| \\
-& \le \int_0^r \|e^{u\Omega}\Omega\|_F\,du
-+r\|v\|\\
-&= r\bigl(\|\Omega\|_F+\|v\|\bigr)\\
-&\le r =\frac{1}{\log(1/E)}.
-\end{align*}
-\end{proof}
-
-\vspace{5mm}
-
-The following one-dimensional examples conclude this section by illustrating how smoothing affects critical points and local minimizers.
+\subsubsection*{1-D Examples} The following one-dimensional examples conclude this section by illustrating how smoothing affects critical points and local minimizers.
 
 We start with an example in which $A$ and $B$ have different sizes and the minimizer of $d_H$ remains a critical point of the smooth approximation.
 \begin{example}
@@ -762,7 +601,7 @@ A straight-forward differentiation gives
 i.e. $(Q,t)=(\mathrm{id}, 1)$ is a critical point of $f$. Thus, in this example, the minimizer of $d_H$ is preserved as a critical point under smoothing.
 \end{example}
 
-\begin{example}
+\begin{example}\label{example2}
     Let $A=\{0\}, B=\{0,1,3\}$. Again WLOG, we select $Q = \mathrm{id}$. And
 \[d_H(QA+t,B)^2=\max\{t^2,(t-1)^2, (t-3)^2\} = \begin{cases}
         t^2,&t\ge 3/2\\ (t-3)^2,  &t<3/2
@@ -782,59 +621,11 @@ Evaluating the first derivative at $3/2$ gives
 \end{align*}
 Hence the exact minimizing translation $t=3/2$ is not a stationary point of any of these smooth approximations.
 
-\vspace{2mm}
-
-Aiming to provide an application of \Cref{thm}, we will show that $f_{\alpha,\beta}(\mathrm{id},t)$ has a unique critical point for every $\alpha,\beta>0$, and then they converge to $t^*=3/2$. 
-
-Fixing $Q=\mathrm{id}$, recall that $f=\frac{1}{\alpha} \log F$, a direct computation gives
-\[\frac{F'(t)}{2\alpha} = \sum_{j=1}^3(t-b_j)e^{\alpha(t-b_j)^2} + u_1^{-\alpha/\beta}
-\frac{\sum_{j=1}^3(t-b_j)e^{-\beta(t-b_j)^2}}{u_1}. \] 
-We also have that
-\[u_1^{-\alpha/\beta} \le e^{\alpha(t-b_j)^2}, \quad j=1,2,3.\]
-
-First, we claim that every critical point lies in $(1,3/2)$, as the following cases.
-
-\vspace{1mm}
-
-\noindent \textit{Case I: $t\le0$.} $F'(t)<0$.
-
-\medskip
-\noindent \textit{Case II: $0 < t \le 1$.} A termwise estimate gives
-\begin{align*}\frac{F'(t)}{2\alpha} &\le t e^{\alpha t^2} + (t-1)e^{\alpha (t-1)^2} + (t-3) e^{\alpha (t-3)^2} + u_1^{-\alpha/\beta} \frac{t\sum_{j=1}^3 e^{-\beta(t-b_j)^2}}{u_1}\\[2mm]
-& =  t e^{\alpha t^2} +  (t-1)e^{\alpha (t-1)^2}+ (t-3) e^{\alpha (t-3)^2} + t u_1^{-\alpha/\beta} \\[2mm]
-&\le2t e^{\alpha t^2} + (t-3)e^{\alpha(t-3)^2}<0.
-\end{align*}
-\noindent \textit{Case III: $t\ge 3/2$.} Again by a termwise estimate, we have  $t e^{\alpha t^2}+(t-3)e^{\alpha(t-3)^2}\ge 0$ and
-\[\frac{\sum_{j=1}^3(t-b_j)e^{-\beta(t-b_j)^2}}{u_1}+(t-1)=\frac{(2t-1)e^{-\beta t^2}+(2t-2)e^{-\beta(t-1)^2}+(2t-4)e^{-\beta(t-3)^2}}{u_1}>0.\]
-Consequently,
-\[ \frac{F'(t)}{2\alpha} > 0\]
-Thus, $F'(t)<0$ for $t\le1$ and $F'(t)>0$ for $t\ge3/2$. The Intermediate Value Theorem implies our claim.
-
-Next, we show that $F''(t)>0$ on $[1,3/2]$.
-Direct differentiation gives
-\begin{align*}
-\left(u_1^{-\alpha/\beta}\right)''
-& = u_1^{-\alpha/\beta} \left[ \frac{\alpha^2}{\beta^2}\left(\frac{u_1'}{u_1}\right)^2 - \frac{\alpha}{\beta}
-\left(\frac{u_1''}{u_1} -\left(\frac{u_1'}{u_1}\right)^2\right) \right]\\
-&\ge -u_1^{-\alpha/\beta} \frac{\alpha}{\beta} \left(\frac{u_1''}{u_1} - \left(\frac{u_1'}{u_1}\right)^2\right) \\
-&\ge  u_1^{-\alpha/\beta}\alpha\left(2-4\beta \frac{e^{-\beta t^2}+4e^{-\beta(t-3)^2}}{u_1}\right).
-\end{align*}
-For $1\le t\le3/2$, 
-$u_1\ge e^{-\beta(t-1)^2}$ shows
-\[\frac{e^{-\beta t^2}+4e^{-\beta(t-3)^2}}{u_1} \le e^{-\beta}+4e^{-2\beta},\]
-using $\beta e^{-\beta}+4\beta e^{-2\beta}\le3/e$, it follows that
-\begin{align*}
-F''(t) &= \left(u_1^{-\alpha/\beta}\right)'' + \sum_{j=1}^3 \left(2\alpha+4\alpha^2(t-b_j)^2\right) e^{\alpha(t-b_j)^2}\\
-&\ge \alpha u_1^{-\alpha/\beta} \left(2-\frac{12}{e}\right) +2\alpha\sum_{j=1}^3e^{\alpha(t-b_j)^2}\\
-&\ge \alpha u_1^{-\alpha/\beta} \left(8-\frac{12}{e}\right)>0.
-\end{align*}
-
-
-Hence $F$ is strictly convex on $[1,3/2]$. Together with the first order estimate, $F$ and therefore $f$, has a unique critical point,
-which is its unique global minimizer.
-
-Now using \Cref{thm}, we know that these critical points converge to $3/2$ as $\alpha,\beta\to\infty$. It is also a good approximation.
+Nevertheless, Appendix~\ref{app:example2}shows that the function $t\mapsto f_{\alpha,\beta}(\mathrm{id},t)$ has exactly one critical point $t_{\alpha,\beta}\in(1,3/2)$, which is its unique global minimizer. As an application of \Cref{thm}, 
+\[t_{\alpha,\beta}\to\frac32\ \ \text{as }\alpha,\beta\to\infty.\]
+It is also a good approximation.
 \end{example}
+
 
 
 
@@ -1017,6 +808,228 @@ Hausdorff-based image comparison was studied by Huttenlocher, Klanderman, and Ru
 Smoothing methods replace nonsmooth objectives with differentiable approximations. They have been studied for structured convex problems~\cite{Nesterov2005}, nonconvex minimization~\cite{Chen2012}, and shape deformation and statistics~\cite{CharpiatFK2005}. For finite point sets, log-sum-exp approximations apply directly to the minimum and maximum operations defining the Hausdorff distance. The resulting objective can be optimized on $O(n)\times\R^n$ using Riemannian methods~\cite{Boumal2023}, with convergence and complexity guarantees available for gradient descent and trust-region methods under suitable assumptions~\cite{BoumalAC2019}.
 
 However, accurate approximation of function values does not ensure preservation of local minimizers. This distinction matters when a local solver is used to minimize the smooth objective. Related approaches combining smoothing and neighborhood exploration include smoothing direct-search methods~\cite{GarmanjaniV2013} and covering steps designed to strengthen local convergence guarantees~\cite{AudetBB2025}.
+
+\vspace{5mm}
+
+
+\appendix
+
+\section{Supplementary proofs and calculations}
+
+\subsection{Proof of Lemma \ref{compact-sublevel}}
+\label{app:compact-sublevel}
+
+We prove Lemma \ref{compact-sublevel} by first obtaining a lower
+bound for $f_{\alpha,\beta}$ and then showing that it grows uniformly in $Q$ as the translation tends to infinity.
+
+\begin{proof}[Proof of Lemma \ref{compact-sublevel}]
+\textbf{Step 1: (boundedness from below).} Consider $f$ as a function of $D_{kl}$. For every $k=1,\ldots,M,$ and $l=1, \ldots, N$,
+\begin{align*}
+ \frac{\D f}{\D D_{kl}} &= \frac{1}{\sum_i u_i^{-\alpha/\beta} + \sum_j v_j ^{-\alpha/\beta}}\left( u_k^{-{\alpha}/{\beta}-1} \, e^{-\beta D_{kl}} +  v_l^{-{\alpha}/{\beta}-1} \, e^{-\beta D_{kl}} \right)>0,
+\end{align*}
+
+i.e. $f$ is increasing in each entry $D_{kl}$, thus
+\[f(D_{11},D_{12},\ldots, D_{MN})\ge f(0,0,\ldots, 0)=\frac{1}{\alpha}\log \left(MN^{-\alpha/\beta} + NM^{-\alpha/\beta}\right). \]
+\medskip
+\noindent\textbf{Step 2: (coercivity).} We just need to show that $f$ is coercive. Since $Q\in O(n)$ is bounded, $\|x\|\to \infty$ implies $|t| \to \infty$. Consequently, we will show $f(Q,t)\to \infty$ as $|t|\to \infty$.
+
+\medskip
+\noindent\textit{Step 2.1:} By Step 1 above, denoting $c_{kl}=\frac{\D f}{\D D_{kl}}$ and noting that \begin{align*}\sum_{k,l}c_{kl} 
+ &= \sum_{k,l} \frac{1}{\sum_i u_i^{-\alpha/\beta} + \sum_j v_j ^{-\alpha/\beta}}\left( u_k^{-{\alpha}/{\beta}-1} \, e^{-\beta D_{kl}} +  v_l^{-{\alpha}/{\beta}-1} \, e^{-\beta D_{kl}} \right)\\[1.5mm]
+&= \frac{1}{\sum_i u_i^{-\alpha/\beta} + \sum_j v_j ^{-\alpha/\beta}}\left(\sum_k u_k^{-{\alpha}/{\beta}-1} \sum_l e^{-\beta D_{kl}} +  \sum_l v_l^{-{\alpha}/{\beta}-1} \sum_k e^{-\beta D_{kl}} \right)\\[1.5mm]
+&= \frac{1}{\sum_i u_i^{-\alpha/\beta} + \sum_j v_j ^{-\alpha/\beta}}\left(\sum_k u_k^{-{\alpha}/{\beta}-1} \,u_k +  \sum_l v_l^{-{\alpha}/\beta-1}\, v_l \right)\\[1.5mm]
+&= 1.
+\end{align*}
+Thus, we obtain 
+\begin{equation}\label{eq:dfdt}
+    \frac{\partial f}{\partial t}  = \sum_{k,l} \frac{\D f}{\D D_{kl}} \,\frac{\partial D_{kl}}{\partial t}= \sum_{k,l} c_{kl}\,2(Qa_k+t-b_l) =2t + 2\sum_{k,l} c_{kl}(Qa_k-b_l),
+\end{equation}
+Therefore, with $C:=\displaystyle  2\big( \max_k \|a_k\| + \max_l \|b_l\| \big)$, we have 
+\begin{equation}\label{eq}\left\|\frac{\partial f}{\partial t}-2t\right\|\le C,\ \ \forall\, t\in \R^n.\end{equation}
+
+\medskip
+\noindent \textit{Step 2.2: } For every $t$, consider the straight path $0\to r\mathbf{t}=t$, where $\mathbf{t}$ has unit length and the same direction as $t$. Then for any fixed $Q$,
+\begin{align*}
+    f(Q,t) - f(Q,0) &= f(Q, r\mathbf{t}) - f(Q,0)\\[1.5mm]
+    &=\int_0^r \left\langle\frac{\partial f}{\partial t} (Q,s\mathbf{t}),\,\mathbf{t}\right\rangle\, ds\\[1.5mm]
+    &\ge \int_0^r \langle2s\mathbf{t},\mathbf{t}\rangle -C\,ds\\[1.5mm]
+    &=r^2 -Cr,
+\end{align*}
+the third inequality here is because, by \eqref{eq}, for any unit vector, in particular $\mathbf{t}$, 
+\[-C\le \left\langle \frac{\partial f}{\partial t} - 2s\mathbf{t},\mathbf{t}\right\rangle\le C\ \ \Longrightarrow\ \ -C+\langle2s\mathbf{t},\mathbf{t}\rangle\le \left\langle \frac{\partial f}{\partial t},\mathbf{t}\right\rangle\le C+\langle2s\mathbf{t},\mathbf{t}\rangle .\]
+By Step 1, it follows that
+\[f(Q,t)\ge \frac{1}{\alpha} \log \left(MN^{-\alpha/\beta} + NM^{-\alpha/\beta}\right) +\|t\|^2-2C\|t\|,\]
+which shows that $f(Q,t)\to+\infty$ as $\|t\|\to\infty$, uniformly in $Q\in O(n)$. The coercivity is proved.
+
+\end{proof}
+
+
+
+
+
+
+
+
+
+\subsection{Subanalyticity and proof of Proposition \ref{nearby-min-new}}
+\label{app:explicit-r}
+
+Here we recall some facts of subanalyticity and the corresponding form of the famous \L ojasiewicz inequality, which will be used to obtain the explicit choice of perturbation radius in Proposition \ref{nearby-min-new}.
+
+\begin{definition}[subanalyticity \cite{BolteDL2006}]\label{def:subanalytic}
+\noindent (1) A subset $A$ of $\R^n$ is called \textit{semianalytic} if each point of $\R^n$ admits a neighborhood $V$ for which $A\cap V$ assumes the following
+form: \[ \bigcup_{i=1}^p \bigcap_{j=1}^q \{x\in V: f_{ij}(x) =0,\ g_{ij}(x)>0\},\]
+where the functions $f_{ij},\, g_{ij}: V \to \R$ are real-analytic for all $1 \le  i \le p,\ 1 \le j \le q$.
+
+\noindent (2) The set $A$ is called \textit{subanalytic} if each point of $\R^n$ admits a neighborhood $V$ such that
+\[A \cap V = \{x\in \R^n: \exists\, y\in \R^m,\ (x,y)\in B\},\]
+where $B$ is a bounded semianalytic subset of $\R^n\times \R^m$ for some $m\ge 1$.
+
+\noindent (3)  Given $n \in \N_+$, a function $f:\R^n \to \R\cup \{\pm \infty\}$ is called \textit{subanalytic} if its graph is a subanalytic subset of $\R^n \times \R$.
+\end{definition}
+\begin{lemma}\cite[Corollary 1.3.8]{Tamm1981}\label{lemma:subana-func}
+ For any finite set $\{f_j\}_{j=1}^p$ of subanalytic functions, $\max_{j} f_j$ and $\min_j f_j$ are also subanalytic. 
+\end{lemma}
+
+\begin{lemma}[\L ojasiewicz factorization lemma \cite{BolteDL2006}]\label{L ojasiewicz}
+  Let $K$ be a compact set and $f,g: K \to \R$ two continuous subanalytic functions. If $f^{-1}(0) \subset g^{-1}(0)$, then there exist $c>0$ and a positive integer $p$ such that $|g(x)|^p\le c|f(x)|$ for all $x \in  K$.
+\end{lemma}
+
+Now we are at the place to give the proof of Proposition \ref{nearby-min-new}.
+\begin{proof}[Proof of Proposition \ref{nearby-min-new}]\label{app:explicit-r}
+\textbf{Step 1: (compactness).}
+We write $f:=f_{\alpha,\beta}$ and $H(Q,t) := d_H(QA+t, B)^2$ unambiguously throughout the proof. Since $x=(Q,t)$ is a critical point of $f$, we have $\frac{\partial f}{\partial t}=0$. \eqref{eq:dfdt} gives
+\[t = \sum_{k,l} c_{kl} (b_l - Q a_k).\]
+Recall that $0\le c_{kl}\le 1$ and $\sum_{k,l} c_{kl} = 1$. Consequently,
+\[\|t\|\le \max_i\|a_i\|+\max_j\|b_j\|.\]
+Since $O(n)$ is compact, all critical points of $f$ lie in a common compact subset $K\subset\mathcal M$.
+
+Let 
+\[K_\epsilon :=\{x\in K:\mathrm{dist}(x,\mathcal Z)\ge\epsilon\},\]
+which is also compact. WLOG, we assume that $K_\epsilon \ne \emptyset$. 
+
+By the compactness and the equivalence of the norms, $K_\epsilon$ has a finite open cover with respect to $d_1$:
+\[K_\epsilon \subset \bigcup_{i=1}^m B\left(x_i, \frac{\epsilon}{2}\right),\ \ x_i\in K_\epsilon.\]
+
+Let \[\mathcal{C} = \bigcup_{i=1}^m \overline{B}\left(x_i, \frac{\epsilon}{2}\right),\]
+then $\mathcal{C}$ is also compact and contains $K_\epsilon$. Moreover, if $x \in \mathcal{C}$, then
+\[\mathrm{dist}(x, \mathcal{Z}) \ge \epsilon - \frac{\epsilon}{2} = \frac{\epsilon}{2},\]
+which implies $\mathcal{C} \cap \mathcal{Z} = \emptyset.$
+
+\medskip
+\noindent \textbf{Step 2: (subanalyticity).} 
+We first claim that $\mathcal{C}$ is subanalytic as in \Cref{def:subanalytic}.
+
+Indeed, each metric ball $B(x_i, \frac{\epsilon}{2})$ is defined by finitely
+many real analytic inequalities.
+Precisely, $\|Q-Q_i\|_F + \|t-t_i\| \le \frac{\epsilon}{2}$ can be equivalently rewritten as
+\begin{align*}
+\frac{\epsilon^2}{4} - \|Q-Q_i\|_F^2 - \|t-t_i\|^2 &\ge 0,\\[1mm]
+\left(\frac{\epsilon^2}{4}- \|Q-Q_i\|_F^2 -\|t-t_i\|^2\right)^2 &\ge 4\|Q-Q_i\|_F^2 \, \|t-t_i\|^2,
+\end{align*}
+simultaneously, where $\|\cdot\|_F^2$ and $\|\cdot\|^2$ are all polynomials.
+
+\vspace{2mm}
+
+We define a continuous function $\phi: \mathcal{C}\times[0,1]\to \R$ as
+\begin{equation}\phi(x,r):=H(Q,t) - \min_{\substack{\Omega^T = -\Omega \\ \|\Omega\|_F + \|v\| \le 1}} H(Q e^{r\Omega}, t+rv),
+\end{equation}
+which is motivated by \eqref{eq:tan-space} and records the difference of $H$ after possible perturbation.
+
+The function $\phi$ is subanalytic by \Cref{lemma:subana-func} as follows. $H$ is a finite maximum of finite minima of polynomials. Regarding the second term, matrix exponential is restricted to a compact set, and the minimization is taken over a fixed compact subanalytic set \cite{Tamm1981}. Moreover, taking $(\Omega,v)=(0,0)$ shows that $\phi\ge0$ and $\phi(x,0)=0$. 
+
+\vspace{2mm}
+
+Arbitrarily fix $x=(Q,t)\in\mathcal{C}$ and $r\in(0,1]$. The perturbation
+\begin{align*}
+ \{(\Omega,v) :\Omega^\top\! =\! -\Omega,\,\|\Omega\|_F + \|v\|\le 1\} &\to \mathcal{M}\\(\Omega,v) &\mapsto (Qe^{r\Omega},t+rv)
+\end{align*} has full rank at $(\Omega, v) = (0,0)$.
+% Then its Jocobian at $(\Omega,v)=(0,0)$ is 
+% \[JF_{x,r}(0,0) = \begin{bmatrix} rI_{n(n-1)/2} & \\ \ &rI_n \end{bmatrix},\]
+% which is invertible. 
+The Inverse Function Theorem tells that its image contains an open neighborhood of $x$ in $\mathcal M$. 
+
+Since $x\notin\mathcal Z$, this neighborhood contains a point $y$ with $H(y) < H(x)$, who is therefore an admissible perturbation. By the arbitrary of $x$ and $r$, we have that \[\phi(x,r)>0,\ \ \forall\,(x,r)\in \mathcal{C}\times (0,1].\]
+In particular, $\phi(x,r)=0$ implies $r=0.$
+
+\medskip
+\noindent \textbf{Step 3: (select perturbation radius).} Applying the \L ojasiewicz inequality as \Cref{L ojasiewicz} to $\phi(x,r)$ and $r$ on $\mathcal{C}\times[0,1]$, we obtain constants $c,p>0$ depending only on $A,B,\epsilon$, s.t.
+\[ \phi(x,r)\ge c\,r^p.\]
+Since we do not know the exact value of $p$, we introduce $\log$ then, whose any $p$-th power grows slower than linear function. Therefore, let
+\begin{equation}
+r=\frac{1}{\log(1/E)}.
+\end{equation}
+Since \[\frac{\phi(x,r)}{E}\ge \frac{c}{ E\,\left(\log(1/E)\right)^p} \to\infty,\ \ \text{as }E\downarrow0,\]
+there exists $E_0 \in (0,1/e)$ s.t. when $E<E_0$, \[\phi(x,r) > 3E.\]
+
+Let $x \in K_\epsilon \subset \mathcal{C}$ be a critical point of $f$. Choose $(\Omega,v)$ attaining the minimum in $\phi(x,r)$, and define $y=(Qe^{r\Omega},t+rv)$. The approximation bound yields
+\[f(y)-f(x) \le H(y) - H(x) + 2E = -\phi(x,r) + 2E \le-E.\]
+
+
+Finally, 
+\begin{align*}
+d_1(x,y) &=\|Qe^{r\Omega}-Q\|_F+r\|v\| \\
+& \le \int_0^r \|e^{u\Omega}\Omega\|_F\,du
++r\|v\|\\
+&= r\bigl(\|\Omega\|_F+\|v\|\bigr)\\
+&\le r =\frac{1}{\log(1/E)}.
+\end{align*}
+\end{proof}
+
+
+\subsection{Uniquenes of the Minimizer in Example \ref{example2}}\label{app:example2}
+
+As stated in Example \ref{example2}, aiming to provide an application of \Cref{thm}, here we will show that $f_{\alpha,\beta}(\mathrm{id},t)$ has a unique critical point for every $\alpha,\beta>0$, and then they converge to $t^*=3/2$. 
+
+\vspace{2mm}
+
+Fixing $Q=\mathrm{id}$, recall that $f=\frac{1}{\alpha} \log F$, a direct computation gives
+\[\frac{F'(t)}{2\alpha} = \sum_{j=1}^3(t-b_j)e^{\alpha(t-b_j)^2} + u_1^{-\alpha/\beta}
+\frac{\sum_{j=1}^3(t-b_j)e^{-\beta(t-b_j)^2}}{u_1}. \] 
+We also have that
+\[u_1^{-\alpha/\beta} \le e^{\alpha(t-b_j)^2}, \quad j=1,2,3.\]
+
+First, we claim that every critical point lies in $(1,3/2)$, as the following cases.
+
+\vspace{1mm}
+
+\noindent \textit{Case I: $t\le0$.} $F'(t)<0$.
+
+\medskip
+\noindent \textit{Case II: $0 < t \le 1$.} A termwise estimate gives
+\begin{align*}\frac{F'(t)}{2\alpha} &\le t e^{\alpha t^2} + (t-1)e^{\alpha (t-1)^2} + (t-3) e^{\alpha (t-3)^2} + u_1^{-\alpha/\beta} \frac{t\sum_{j=1}^3 e^{-\beta(t-b_j)^2}}{u_1}\\[2mm]
+& =  t e^{\alpha t^2} +  (t-1)e^{\alpha (t-1)^2}+ (t-3) e^{\alpha (t-3)^2} + t u_1^{-\alpha/\beta} \\[2mm]
+&\le2t e^{\alpha t^2} + (t-3)e^{\alpha(t-3)^2}<0.
+\end{align*}
+\noindent \textit{Case III: $t\ge 3/2$.} Again by a termwise estimate, we have  $t e^{\alpha t^2}+(t-3)e^{\alpha(t-3)^2}\ge 0$ and
+\[\frac{\sum_{j=1}^3(t-b_j)e^{-\beta(t-b_j)^2}}{u_1}+(t-1)=\frac{(2t-1)e^{-\beta t^2}+(2t-2)e^{-\beta(t-1)^2}+(2t-4)e^{-\beta(t-3)^2}}{u_1}>0.\]
+Consequently,
+\[ \frac{F'(t)}{2\alpha} > 0\]
+Thus, $F'(t)<0$ for $t\le1$ and $F'(t)>0$ for $t\ge3/2$. The Intermediate Value Theorem implies our claim.
+
+Next, we show that $F''(t)>0$ on $[1,3/2]$.
+Direct differentiation gives
+\begin{align*}
+\left(u_1^{-\alpha/\beta}\right)''
+& = u_1^{-\alpha/\beta} \left[ \frac{\alpha^2}{\beta^2}\left(\frac{u_1'}{u_1}\right)^2 - \frac{\alpha}{\beta}
+\left(\frac{u_1''}{u_1} -\left(\frac{u_1'}{u_1}\right)^2\right) \right]\\
+&\ge -u_1^{-\alpha/\beta} \frac{\alpha}{\beta} \left(\frac{u_1''}{u_1} - \left(\frac{u_1'}{u_1}\right)^2\right) \\
+&\ge  u_1^{-\alpha/\beta}\alpha\left(2-4\beta \frac{e^{-\beta t^2}+4e^{-\beta(t-3)^2}}{u_1}\right).
+\end{align*}
+For $1\le t\le3/2$, 
+$u_1\ge e^{-\beta(t-1)^2}$ shows
+\[\frac{e^{-\beta t^2}+4e^{-\beta(t-3)^2}}{u_1} \le e^{-\beta}+4e^{-2\beta},\]
+using $\beta e^{-\beta}+4\beta e^{-2\beta}\le3/e$, it follows that
+\begin{align*}
+F''(t) &= \left(u_1^{-\alpha/\beta}\right)'' + \sum_{j=1}^3 \left(2\alpha+4\alpha^2(t-b_j)^2\right) e^{\alpha(t-b_j)^2}\\
+&\ge \alpha u_1^{-\alpha/\beta} \left(2-\frac{12}{e}\right) +2\alpha\sum_{j=1}^3e^{\alpha(t-b_j)^2}\\
+&\ge \alpha u_1^{-\alpha/\beta} \left(8-\frac{12}{e}\right)>0.
+\end{align*}
+
+
+Hence $F$ is strictly convex on $[1,3/2]$. Together with the first order estimate, $F$ and therefore $f$, has a unique critical point,
+which is its unique global minimizer.
+
 
 
 
