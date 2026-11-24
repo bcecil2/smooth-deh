@@ -2,3 +2,10 @@
 *.log
 *.out
 *.toc
+# pixi environments
+.pixi/*
+!.pixi/config.toml
+pixi.lock
+**/__pycache__
+.gitattributes
+.vscode
