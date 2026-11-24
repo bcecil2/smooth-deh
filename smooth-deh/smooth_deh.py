@@ -16,25 +16,53 @@ def deh(A,B):
     ba = directed_hausdorff(B,A)[0]
     return max(ab,ba)
 
-def min_fn_val(A,B,alpha,beta):
-    ratio = -alpha/beta
-    M = A.shape[0]
-    N = B.shape[0]
-    return (1/alpha)*np.log(M*N**ratio + N*M**ratio)
-    
 def approx_deh(A,B,alpha=20,beta=10,max_radius=None,x0=None,
                num_trial=10,skew_radius=5,translate_radius=0.1,tries=500,
                sample_translation=True):
-    '''
-    approximate dEH(A,B) by replacing max and min with LSE approximation
-    and optimizing over rotations and translations.
+    """Align two point clouds by minimizing a relaxation of the smooth Euclidean Hausdorff distance.
 
-    Uses Pymanopt's TrustRegions optimizer with verbosity=0.
-    After the initial solve, attempt up to num_trial search-and-restart rounds.
-    Each search evaluates up to tries paired perturbations using the supplied
-    radii and sample_translation setting. Stop if no improvement is found.
-    Set num_trial=0 to perform only the initial solve.
-    '''
+    Parameters
+    ----------
+    A, B : numpy.ndarray or torch.Tensor, shapes (m, d) and (n, d) must be of the same dimension.
+    alpha : float, default=20
+        Positive smoothing parameter for the outer soft maximum, larger alpha weights the maximums heavier,
+        try changing this instead of beta.
+    beta : float, default=10
+        Positive smoothing parameter for the inner soft minima.
+    max_radius : float or None, default=None
+        Maximum trust-region radius (Delta_bar) for the RTR method, defaults to the diameter of SO(n)
+    x0 : tuple of array-like or None, default=None
+        Initial guess (Q, t), with shapes (d, d) and (d,). Q must be a rotation
+        matrix. None lets Pymanopt choose a random initial point.
+    num_trial : int, default=10
+        Maximum number of search-and-restart rounds after the initial solve.
+        Zero performs only the initial solve.
+    skew_radius : float, default=5
+        Radius of the sampling ball in the tangent space. 
+        Orthogonal perturbations are generated using the exponential map.
+    translate_radius : float, default=0.1
+        Euclidean radius for sampled translation perturbations.
+        Note that this is typically much smaller.
+    tries : int, default=500
+        Maximum number of perturbations evaluated.
+        Restarts optimization at the first improving candidate; stop if none is found.
+    sample_translation : bool, default=True
+        Whether or not to perturb translations, in low dimensions it seems
+        setting this to false can lead to better convergence behavior.
+
+    Returns
+    -------
+    result : pymanopt.optimizers.optimizer.OptimizerResult
+        Final optimizer result. ``result.point`` contains (Q, t), and
+        ``result.cost`` is the smooth objective value
+    cost : pymanopt.autodiff.Function
+        Smooth objective callable as ``cost(Q, t)`` for the supplied clouds.
+    """
+    A = torch.as_tensor(A, dtype=torch.float64, device='cpu').detach()
+    B = torch.as_tensor(B, dtype=torch.float64, device='cpu').detach()
+    if x0 is not None:
+        x0 = tuple(torch.as_tensor(x, dtype=torch.float64, device='cpu')
+                   .detach().numpy() for x in x0)
     assert A.shape[1] == B.shape[1]
     D = A.shape[1]
 
@@ -59,7 +87,6 @@ def approx_deh(A,B,alpha=20,beta=10,max_radius=None,x0=None,
         return smooth_deh
 
     cost = create_cost(A,B)
-    min_relax_cost = min_fn_val(A,B,alpha,beta)
 
     problem = pymanopt.Problem(M,cost)
     optimizer = pymanopt.optimizers.TrustRegions(verbosity=0)
@@ -83,7 +110,7 @@ def approx_deh(A,B,alpha=20,beta=10,max_radius=None,x0=None,
         candidate = optimizer.run(problem, **run_kwargs)
         result = candidate
 
-    return result,cost,min_relax_cost
+    return result,cost
 
 
 def local_min_search(Q,t,best,cost,skew_radius,translate_radius,tries,
