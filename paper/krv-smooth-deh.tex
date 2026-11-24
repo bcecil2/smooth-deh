@@ -320,11 +320,11 @@ More work exists to understand (in detail) the relation between the
 geomtric regularity of our sets and performance of the matching based
 on the discrete representations we get by random sampling those sets.
 
-\newpage 
 
 \section{Preliminaries}
 
 \subsection{Previous Work}
+
 The Euclidean Hausdorff (EH) Distance was first introduced in \cite{memoli2008gromov} by Memoli as a special case of the Gromov-Hausdorff (GH) distance. The GH attempts to measure the distance between two abstract metric spaces $X,Y$ by considering the infimum over all isometric embeddings over all  metric spaces $Z$.
 
 The EH is then a very restricted version of this where $X,Y$ are compact sets in the plane, in which case the isometries are simply the Euclidean isometry group of classical geometry. That is, given two sets $A$ and $B$, we minimize the Hausdorff distance between $QA+t$ and $B$ over all orthogonal matricies $Q$ and all translations $t$. Although we do not make use of this fact here, it is interesting to note that when equipped with the EH distance the set of all compact subsets of the plane becomes a metric space in its own right, which was the original motivation for such definitions.
@@ -345,34 +345,17 @@ The key insight exploited by algorithms for solving \ref{icp} is the following: 
 
 This deserves a few remarks. The Hausdorff distance is not smooth, so we introduce a relaxation. However as our experiments in Sec. \ref{sec:computation} show in the dimensions of practical interest we frequently obtain global minimizers of the non smooth objective. The generalization to the full isometry group is much more mild than it appears, indeed, the orthogonal group has two connected components each of which is a copy of $SO(n)$. With this background in mind we discuss the details of our results.
 
+
+
+\subsection{The Two-Parameter Smooth Relaxation}
 \label{sec-prelim}
-% \subsection{The Euclidean Hausdorff Distance}
-% We consider the Euclidean Hausdorff distance on
-% sets $$A=\{a_1,\ldots,a_M\},\ \ B=\{b_1,\ldots,b_N\},$$ which are
-% finite subsets of $\R^n$. Every Euclidean isometry, as a rigid motion,
-% has the form $a\mapsto Qa+t$, where $Q\in O(n)$ is the possible
-% rotation or reflection and $t\in\mathbb R^n$ is the
-% transformation. Thus we can identify the space of Euclidean isometries
-% as a manifold $$\mathcal M:=O(n)\times\mathbb R^n.$$
-
-% The Hausdorff distance between the transformed set $QA+t$ and $B$ is
-% \[ d_H(QA+t,B) = \max\left\{ \max_{1\le i\le M}\min_{1\le j\le N}\|Qa_i+t-b_j\|, \max_{1\le j\le N}\min_{1\le i\le M}\|Qa_i+t-b_j\| \right\}.\]
-% Then the Euclidean Hausdorff distance is then defined by
-% \begin{align*}
-% 		d_{EH}(A,B) &=\inf_{(Q,t)\in\mathcal \mathcal{M}}d_H(QA+t,B).\\
-% 		&= \inf_{(Q,t) \in \mathcal{M}} \max \left\{ \max_{1\le i \le M} \min_{1\le j \le N} ||Qa_i + t - b_j||, \max_{1\le j \le N} \min_{1\le i \le M} ||Qa_i + t - b_j ||\right \}
-% 	\end{align*}
-
-Throughout the paper, the finite sets $A$ and $B$ are fixed as we are interested in optimization over $\mathcal{M}$. Based on the introduction, for $(Q,t)\in\mathcal M$, writing
+Throughout the paper, the finite sets $A$ and $B$ are fixed as we are interested in optimization over $\mathcal{M} = O(n) \times \mathbb{R}^n$. Based on the introduction, for $(Q,t)\in\mathcal M$, writing
 \[D_{ij}(Q,t)=\|Qa_i+t-b_j\|^2.\]
 To emphasis the variables $(Q,t)$, we then denote
 \[H(Q,t) = \max\left\{
 \max_{1\le i\le M}\min_{1\le j\le N}D_{ij}(Q,t), \max_{1\le j\le N}\min_{1\le i\le M}D_{ij}(Q,t) \right\}.\]
 Thus, minimizing $H(Q,t)=d_H(QA+t,B)^2$ over $\mathcal M$ is an optimization problem with a continuous but generally nonsmooth objective.
 
-\vspace{2mm}
-
-\subsection{The Two-Parameter Smooth Relaxation}
 We now apply the log-sum-exp approximation introduced in the Introduction to $H(Q,t)$.
 Recall that, for $\gamma>0$ and $z\in\mathbb R^n$,
 \begin{equation}\label{eq:lse-max-bound}
@@ -797,7 +780,6 @@ Remarkably in dimensions 2 and 3 our randomized algorithm consistently finds sol
 
 Notice the sharp drop off in dimension 4. While a theoretical explanation of this phenomena is lacking some simple observations makes this feel unsurprising. In dimension two the orthogonal group is simply two copies of the circle, which is abelian and has constant positive curvature. It turns out that $SO(3)$ also has constant positive sectional curvature \cite{milnorgroupcurvatures}. However this phenomena stops in dimension 4 and the parameters also begin to grow (quadratically in the dimension) likely leading to our inability to find global minimizers of the unsmoothed objective.
 
-\newpage 
 
 \subsection{Sampling Effects}
 
@@ -825,9 +807,6 @@ If we repeat this process many times we can then look at the average of these qu
 
 
 We conducted this experiment with 50 trials of sample pairs and increased the size of the sample by 50 points each time from 100 up to 1000 sample points (only 5\% of the total number of points).
-
-\newpage 
-
 
 
 \begin{figure}[h]
@@ -873,21 +852,13 @@ The results are similar as in the previous experiment, errors remain small but n
      
 
 \section{Future Work}
-What do you mean, we solved the problem, thats it go home.
+A natural extension of this work is coming up with an analysis that explains the empirical observations regarding the convergence to global minimizers in low dimensions. Ideally one would be able to give guarantees on the convergence or and more precisely relate the optimizer of the relaxation to the non-smooth problem. It also seems natural to study this problem under more restricted classes of sets of points. For instance if one of the point sets has a large number of symmetries, this should lead to many equivalent minimizers,  conversely we expect shapes with very few symmetries to have a more well behaved optimization landscape.
 
-We note that the deviations are small and begin to approach zero as the sample size increases to 5,000 points which is roughly 20\% of the number of points in the underlying set. This suggests that we do not need to have an enormous sample in order to get a good estimate of the $d_{EH}$ of the sets under consideration.
+Another direction is generalization. Recall that the Hausdorff distance itself uses the Euclidean norm. This could be replaced with a $p$-norm, in particular the L1 norm often has interesting properties (e.g. sparseness), at the cost of increasing the non-smoothness of the problem.  
 
-\section{Notes on Previous Work}
-\label{sec:previous}
 
-Hausdorff-based image comparison was studied by Huttenlocher, Klanderman, and Rucklidge~\cite{HuttenlocherKR1993}. Computing this distance leads to a nonsmooth and generally nonconvex problem, since nearest-neighbor assignments and the points attaining the largest distance can change with the transformation.
 
-Smoothing methods replace nonsmooth objectives with differentiable approximations. They have been studied for structured convex problems~\cite{Nesterov2005}, nonconvex minimization~\cite{Chen2012}, and shape deformation and statistics~\cite{CharpiatFK2005}. For finite point sets, log-sum-exp approximations apply directly to the minimum and maximum operations defining the Hausdorff distance. The resulting objective can be optimized on $O(n)\times\R^n$ using Riemannian methods~\cite{Boumal2023}, with convergence and complexity guarantees available for gradient descent and trust-region methods under suitable assumptions~\cite{BoumalAC2019}.
-
-However, accurate approximation of function values does not ensure preservation of local minimizers. This distinction matters when a local solver is used to minimize the smooth objective. Related approaches combining smoothing and neighborhood exploration include smoothing direct-search methods~\cite{GarmanjaniV2013} and covering steps designed to strengthen local convergence guarantees~\cite{AudetBB2025}.
-
-\vspace{5mm}
-
+\newpage
 
 \appendix
 
