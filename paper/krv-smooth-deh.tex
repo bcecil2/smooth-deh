@@ -62,7 +62,7 @@
 
 \begin{abstract}
 	We study a two-parameter smooth approximation of the Euclidean
-	Hausdorff distance between finite point sets and establish
+    Hausdorff distance between finite point sets and establish
 	consistency of the smooth approximation's global minimizers. An
 	explicit example shows that smoothing can introduce spurious local
 	minima not shared by the Euclidean-Hausdorff distance, but we also
@@ -78,7 +78,7 @@
 	dimensions 2 and 3. Sampling experiments on a planar region provide
 	empirical evidence of sampling stability and support the method's
 	potential for geometric registration without prescribed point
-	correspondences.
+	correspondences. Our implementation is publicly available.
 \end{abstract}
 
 
@@ -833,7 +833,7 @@ The results are similar as in the previous experiment, errors remain small but n
 \section{Future Work}
 A natural extension of this work is coming up with an analysis that explains the empirical observations regarding the convergence to global minimizers in low dimensions. Ideally one would be able to give guarantees on the convergence or and more precisely relate the optimizer of the relaxation to the non-smooth problem. It also seems natural to study this problem under more restricted classes of sets of points. For instance if one of the point sets has a large number of symmetries, this should lead to many equivalent minimizers,  conversely we expect shapes with very few symmetries to have a more well behaved optimization landscape.
 
-Another direction is generalization. Recall that the Hausdorff distance itself uses the Euclidean norm. This could be replaced with a $p$-norm, in particular the L1 norm often has interesting properties (e.g. sparseness), at the cost of increasing the non-smoothness of the problem.  
+Another direction is generalization. Recall that the Hausdorff distance itself uses the Euclidean norm. This could be replaced with a $p$-norm, in particular the $L^1$ norm often has interesting properties (e.g. sparseness), at the cost of increasing the non-smoothness of the problem.  
 
 
 
