@@ -239,7 +239,7 @@ We conclude that
 \subsection{Key Inequality and Results}
 \label{sec:key-inequality}
 
-I now drop the $A$ and $B$ in $H_{A,B}(Q,t)$ and use $H(Q,t)$ instead. Using the LSE approximations for the $\max$ and $\min$, and defining 
+We now drop the $A$ and $B$ in $H_{A,B}(Q,t)$ and use $H(Q,t)$ instead. Using the LSE approximations for the $\max$ and $\min$, and defining 
 \[ E(\alpha,\beta) \equiv \max\left\{\frac{\log \max\{M,N\}}{\beta},\frac{\log(M+N)}{\alpha}\right\} \]
 we get the key inequality
 \[H(Q,t) - E(\alpha,\beta) \leq f_{\alpha,\beta}(Q,t) \leq H(Q,t) + E(\alpha,\beta).\]
@@ -311,7 +311,7 @@ pick a new upper bound for $E$ every new $r$.
 \subsection{Computationally, It Works!}
 \label{sec:computational-success}
 
-The good news is that smoothing makes the numerics well behaved and in dimensions 2 and 3 our experiments produce results even better than our theory suggests, when an exact isometry relates the sets our smooth relaxation converges to global minimizers of EH! However this a sharp dropoff in this behavior in dimension 4 (unsurprisingly). Motivated by how our algorithm might be used in practice we also experimentally study how it behaves when the point sets come from random samples of some underlying set. The evidence suggests that sampling and matching behaves well, allowing us to use our discrete methods for continuous subset matching. The explanation of the details are given in Section ~\ref{sec-computation}.   
+The good news is that smoothing makes the numerics well behaved and in dimensions 2 and 3 our experiments produce results even better than our theory suggests, when an exact isometry relates the sets our smooth relaxation converges to global minimizers of EH! However this a sharp dropoff in this behavior in dimension 4 (unsurprisingly). Motivated by how our algorithm might be used in practice we also experimentally study how it behaves when the point sets come from random samples of some underlying set. The evidence suggests that sampling and matching behaves well, allowing us to use our discrete methods for continuous subset matching. The explanation of the details are given in Section \ref{sec:computation}.   
 
 \subsection{Questions We Have not Answered}
 \label{sec:questions}
@@ -329,7 +329,7 @@ The Euclidean Hausdorff (EH) Distance was first introduced in \cite{memoli2008gr
 
 The EH is then a very restricted version of this where $X,Y$ are compact sets in the plane, in which case the isometries are simply the Euclidean isometry group of classical geometry. That is, given two sets $A$ and $B$, we minimize the Hausdorff distance between $QA+t$ and $B$ over all orthogonal matricies $Q$ and all translations $t$. Although we do not make use of this fact here, it is interesting to note that when equipped with the EH distance the set of all compact subsets of the plane becomes a metric space in its own right, which was the original motivation for such definitions.
 
-Image comparison using the Hausdorff distance was first introduced in \cite{HuttenlocherKR1993}. A closely related problem to the one considered here is the so called "Point Registration Problem" \cite{huang2021}. The set up is as follows, let $A,B \in \mathbb{R}^{M \times 3},  \mathbb{R}^{N \times 3}$, which should be thought of as two point clouds with potentially different numbers of points. Then we seek to minimize
+Image comparison using the Hausdorff distance was first introduced in \cite{HuttenlocherKR1993}. A closely related problem to the one considered here is the so called "Point Registration Problem" \cite{huang2021}. The set up is as follows, let $A \in \mathbb{R}^{M \times 3}, \, B \in \mathbb{R}^{N \times 3}$, which should be thought of as two point clouds with potentially different numbers of points. Then we seek to minimize
 
 \begin{align}\label{icp}
 	\argminn_{R \in SO(3),t \in \mathbb{R}^3} \sum_{k=1}^K ||x_k - (Ry_k + t)||^2_2
@@ -400,27 +400,6 @@ Hence the exponential map on $\mathcal{M}$ is
 \[ \mathrm{exp}_{(Q,t)}(Q\Omega,v) =
 (Qe^\Omega,t+v). \]
 These facts motivate our perturbation arguments in Section \ref{sec-proofs}.
-
-
-\subsection{Synopsis of the next section} 
-
-In the next section we study a two-parameter log-sum-exp approximation
-of $d_H(QA+t,B)^2$, establishing global consistency and examining the
-stability of local minima. Building on these results, we develop a
-Riemannian Trust Region (RTR) algorithm with random perturbations that
-turns the nonsmooth registration problem into a sequence of smooth
-optimization and neighborhood exploration steps. The method operates
-directly on point coordinates and requires no prescribed point
-correspondences, making it applicable to finite representations of
-geometric shapes. Numerical experiments demonstrate accurate recovery
-of rotations and translations in two and three dimensions. Additional
-experiments on a sampled planar region assess sensitivity to repeated
-sampling and sample size, showing small mean discrepancies and low
-Hausdorff residuals. These results demonstrate the practical value of
-the approach for low-dimensional point-set registration and support
-its use in comparing sampled shapes independently of their position
-and orientation.
-
 
 
 \section{Convergence and Stability}
