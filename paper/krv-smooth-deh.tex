@@ -217,14 +217,14 @@ The smooth approximation we study here is the log-sum-exp approximation
 to $\max$ and $\min$, given by the following expression,
 \[LSE_\alpha(x,y) \equiv \frac{1}{\alpha} \ln (e^{\alpha x} + e^{\alpha y}). \]
 To see how this works, suppose that $x > y$. Then, calculating,
-\[\frac{1}{\alpha} \ln (e^{\alpha x} + e^{\alpha y}) = \frac{1}{\alpha} \ln (e^{\alpha x} (1 + \frac{e^{\alpha y}}{e^{\alpha x}})) = x +\frac{1}{\alpha}\ln(1 + e^{-\alpha (x-y)})\]
+\[\frac{1}{\alpha} \ln (e^{\alpha x} + e^{\alpha y}) = \frac{1}{\alpha} \ln \left(e^{\alpha x} (1 + \frac{e^{\alpha y}}{e^{\alpha x}}) \right) = x +\frac{1}{\alpha}\ln \left(1 + e^{-\alpha (x-y)} \right)\]
 so that if $\alpha (x-y)$ is big,  $LSE_\alpha(x,y)$ is very close to $\max(x,y)$.
 We conclude that
 \[LSE_\alpha(x,y)\underset{\alpha\rightarrow\infty}{\rightarrow}\max(x,y).\]
 
 \begin{tcolorbox}
   Note that the LSE approximation works just as well on more than two arguments and is defined
-  \[LSE_\alpha(\{x_i\}_i^N) = \frac{1}{\alpha} \ln (\sum_{i=1}^N e^{\alpha x_i}).\]
+  \[LSE_\alpha(\{x_i\}_i^N) = \frac{1}{\alpha} \ln \left(\sum_{i=1}^N e^{\alpha x_i} \right).\]
   Likewise, the approximate $\min(\{x_i\}_i^N)$ is just $-LSE_\alpha(\{-x_i\}_i^N)$.
 \end{tcolorbox}
 
@@ -258,7 +258,7 @@ $f_{\alpha,\beta}(Q,t)$-- come from using this inequality.
 
 \subsubsection{Key Result: Consistency of Global Minimizers}
 \label{sec:compact-sublevels}
-The sub level sets $\{(Q,t) | f_{\alpha,\beta}((Q,t) \leq f(Q_0,t_0) \}$ are compact for any choice of $(Q_0,t_0)$. Boumal \cite{Boumal2023} Prop 6.31 shows that this is sufficient to guarantee good behavior when the Riemannian Trust Region (RTR) method is used to solve the smooth relaxation.
+The sub level sets $\{(Q,t) \,| \  f_{\alpha,\beta}((Q,t) \leq f(Q_0,t_0) \}$ are compact for any choice of $(Q_0,t_0)$. Boumal \cite[Proposition 6.31]{Boumal2023} shows that this is sufficient to guarantee good behavior when the Riemannian Trust Region (RTR) method is used to solve the smooth relaxation.
 
 \subsubsection{Key Result: Consistency of Global Minimizers}
 \label{sec:consistent-result}
@@ -329,13 +329,13 @@ The Euclidean Hausdorff (EH) Distance was first introduced in \cite{memoli2008gr
 
 The EH is then a very restricted version of this where $X,Y$ are compact sets in the plane, in which case the isometries are simply the Euclidean isometry group of classical geometry. That is, given two sets $A$ and $B$, we minimize the Hausdorff distance between $QA+t$ and $B$ over all orthogonal matricies $Q$ and all translations $t$. Although we do not make use of this fact here, it is interesting to note that when equipped with the EH distance the set of all compact subsets of the plane becomes a metric space in its own right, which was the original motivation for such definitions.
 
-Image comparison using the Hausdorff distance was first introduced in \cite{HuttenlocherKR1993}. A closely related problem to the one considered here is the so called "Point Registration Problem" \cite{huang2021}. The set up is as follows, let $A \in \mathbb{R}^{M \times 3}, \, B \in \mathbb{R}^{N \times 3}$, which should be thought of as two point clouds with potentially different numbers of points. Then we seek to minimize
+Image comparison using the Hausdorff distance was first introduced in \cite{HuttenlocherKR1993}. A closely related problem to the one considered here is the so called ``Point Registration Problem'' \cite{huang2021}. The set up is as follows, let $A \in \mathbb{R}^{M \times 3}, \, B \in \mathbb{R}^{N \times 3}$, which should be thought of as two point clouds with potentially different numbers of points. Then we seek to minimize
 
 \begin{align}\label{icp}
-	\argminn_{R \in SO(3),t \in \mathbb{R}^3} \sum_{k=1}^K ||x_k - (Ry_k + t)||^2_2
+	\argminn_{R \in SO(3),\, t \in \mathbb{R}^3} \sum_{k=1}^K ||x_k - (Ry_k + t)||^2_2
 \end{align}
 
-The key insight exploited by algorithms for solving \ref{icp} is the following: instead of solving the joint optimization iterate between solving two simpler problems. Suppose instead of treating the points as sets we knew a correspondence between the points i.e. $x_i$ needs to be aligned with $y_j$, then the problem admits an easy solution, conversely if we know an rotation translation pair, we can find a correspondence \cite{huang2021}. This leads to algorithms that trade off between the two. Our work generalizes this in several directions
+The key insight exploited by algorithms for solving \eqref{icp} is the following: instead of solving the joint optimization iterate between solving two simpler problems. Suppose instead of treating the points as sets we knew a correspondence between the points i.e. $x_i$ needs to be aligned with $y_j$, then the problem admits an easy solution, conversely if we know an rotation translation pair, we can find a correspondence \cite{huang2021}. This leads to algorithms that trade off between the two. Our work generalizes this in several directions
 
 \begin{enumerate}
 	\item We replace the Euclidean norm with the much more difficult Hausdorff distance
@@ -343,7 +343,7 @@ The key insight exploited by algorithms for solving \ref{icp} is the following: 
 	\item Our algorithm solves the joint problem directly, which means we do not assume point correspondences as known.
 \end{enumerate}
 
-This deserves a few remarks. The Hausdorff distance is not smooth, so we introduce a relaxation. However as our experiments in Sec. \ref{sec:computation} show in the dimensions of practical interest we frequently obtain global minimizers of the non smooth objective. The generalization to the full isometry group is much more mild than it appears, indeed, the orthogonal group has two connected components each of which is a copy of $SO(n)$. With this background in mind we discuss the details of our results.
+This deserves a few remarks. The Hausdorff distance is not smooth, so we introduce a relaxation. However as our experiments in Section \ref{sec:computation} show in the dimensions of practical interest we frequently obtain global minimizers of the non smooth objective. The generalization to the full isometry group is much more mild than it appears, indeed, the orthogonal group has two connected components each of which is a copy of $SO(n)$. With this background in mind we discuss the details of our results.
 
 
 
@@ -383,23 +383,15 @@ To understand the geometric structure of the tangent space $T_{(Q,t)} \mathcal{M
 
 \vspace{1mm}
 
-We equip $O(n)$ with the Riemannian metric induced by the Frobenius inner product \[\langle P,Q\rangle_F := \mathrm{tr}(P^\top Q).\] The tangent space at $Q\in O(n)$ is
-\[T_Q O(n)=\{Q\Omega:\Omega^\top = -\Omega \}.\]
+We equip $O(n)$ with the Riemannian metric induced by the Frobenius inner product \[\langle P,Q\rangle_F := \mathrm{tr}(P^\top Q).\] The tangent space at $Q\in O(n)$ is $T_Q O(n)=\{Q\Omega:\Omega^\top = -\Omega \}$. 
 We then equip $\mathcal{M}$ with the corresponding product Riemannian metric, thus the tangent space at $(Q,t) \in \mathcal{M}$ is
 \begin{equation}\label{eq:tan-space}
 T_{(Q,t)}\mathcal{M} = \{(Q\Omega,v):\Omega^\top=-\Omega,\ v\in\mathbb R^n\}.
 \end{equation}
 
-To move along a tangent direction while preserving orthogonality, we employ the matrix exponential. Because for skew-symmetric matrix $\Omega$, it is valid that $(e^{\Omega})^\top e^{\Omega}
-= e^{-\Omega}e^{\Omega} = I_n,$
-i.e. $Qe^{\Omega}\in O(n)$.
+To move along a tangent direction while preserving orthogonality, we employ the matrix exponential. Because for skew-symmetric matrix $\Omega$, it is valid that $Qe^{\Omega}\in O(n)$. Moreover, the curve $s\mapsto Qe^{s\Omega}$ is the geodesic starting from $Q$ with the initial velocity $Q\Omega$. 
 
-Moreover, the curve $s\mapsto Qe^{s\Omega}$ is the geodesic starting from $Q$ with the initial velocity $Q\Omega$. 
-
-Hence the exponential map on $\mathcal{M}$ is
-\[ \mathrm{exp}_{(Q,t)}(Q\Omega,v) =
-(Qe^\Omega,t+v). \]
-These facts motivate our perturbation arguments in Section \ref{sec-proofs}.
+Hence the exponential map on $\mathcal{M}$ is $\mathrm{exp}_{(Q,t)}(Q\Omega,v) = (Qe^\Omega,t+v)$. These facts provide a practical tool for computation as stated in Section \ref{sec:computation}, and motivate our proof in Appendix \ref{app:explicit-r}.
 
 
 \section{Convergence and Stability}
@@ -685,9 +677,9 @@ This example highlights the interaction between the smoothing ratio and the geom
 \section{Algorithm and Computational demonstration}
 \label{sec:computation}
 
-Lemma \ref{compact-sublevel} establishes that the sublevel sets of the smooth relaxation $f_{\alpha,\beta}$ are compact for any $x_0$. Remarkably, \cite{Boumal2023} Prop 6.31, shows that this is sufficient for the sequence of iterates generated by the Riemannian Trust Region (RTR) method, with truncated Conjugate Gradient (tCG) to have at least one accumulation point, and that any such accumulation point is a critical point of $f_{\alpha,\beta}$. We refer the reader to CH 6 of \cite{Boumal2023} for an excellent coverage of both these algorithms and their convergence properties. 
+Lemma \ref{compact-sublevel} establishes that the sublevel sets of the smooth relaxation $f_{\alpha,\beta}$ are compact for any $x_0$. Remarkably, Boumal \cite[Proposition 6.31]{Boumal2023} shows that this is sufficient for the sequence of iterates generated by the Riemannian Trust Region (RTR) method, with truncated Conjugate Gradient (tCG) to have at least one accumulation point, and that any such accumulation point is a critical point of $f_{\alpha,\beta}$. We refer the reader to Chapter 6 of \cite{Boumal2023} for an excellent coverage of both these algorithms and their convergence properties. 
 
-We can combine these convergence guarantees with prop \ref{nearby-min} to justify a practical minded (and as we shall see surprisingly accurate) algorithm. Simply put, run the RTR algorithm to generate a candidate critical point $x_0$, randomly sample a perturbations in a ball around $x_0$, and accept one that leads to a decrease in the function value. If we find such a point we rerun RTR hoping to converge to a better critical point. We terminate when we find a point that cannot be improved upon or when a maximum trial count has been met. 
+We can combine these convergence guarantees with Proposition \ref{nearby-min} to justify a practical minded (and as we shall see surprisingly accurate) algorithm. Simply put, run the RTR algorithm to generate a candidate critical point $x_0$, randomly sample a perturbations in a ball around $x_0$, and accept one that leads to a decrease in the function value. If we find such a point we rerun RTR hoping to converge to a better critical point. We terminate when we find a point that cannot be improved upon or when a maximum trial count has been met. 
 
 On the Euclidean factor sampling and perturbing is straightforward, sample a direction on the unit sphere and step by $r$ times that direction. For the orthogonal factor we retreat to the tangent space, where we can sample a direction in the same way as Euclidean space,  and then use the matrix exponential to get a perturbation back on the manifold.
 
