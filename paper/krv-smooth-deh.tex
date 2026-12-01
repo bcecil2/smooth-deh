@@ -797,6 +797,16 @@ From Fig. \ref{fig:sample-comp} we glean the following information
 
 Point 4 is likely caused by the fact that the Hausdorff distance is controlled by outliers, i.e. some samples contain points along the boundary that are particularly challenging to align. We also note that at a sample size of 1000 we are only sampling 5\% of the total number of points, which is evidence that our algorithm is robust even when seriously undersampling the shape of interest.
 
+We conduct a similar experiment in the 3D case, where we simply use a point cloud of normally distributed points to sample from. As the computations become more expensive in higher dimensions we only run 25 trials and have a coarser partition of point cloud sizes.
+
+\begin{figure}[h]
+	\includegraphics[scale=0.4]{3d-sampling-results.png}
+	\caption{Sampling effects in solutions for 3D.}
+	\label{fig:3d-sample}
+\end{figure}
+
+We can see that much like in our exact isometry tests the results degrade in dimension 3. We no longer recover exact minimizers, and the distance between solutions is larger. 
+
 
 In a similar vein one can ask what happens if we take two samples and find their approximate distance without applying any translation. One would hope that as the sample size approaches the size of the underlying set we converge to the identity rotation and zero translation because eventually we are sampling the exact same set. Figure \ref{fig:align-samples} measures the deviation from these expected solutions
 
